@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
 Chatbot prompts untuk Kedai Kopi Gayo
 Enhanced version dengan natural language & barista persona
