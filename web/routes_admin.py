@@ -545,11 +545,11 @@ class AnalyzeRequest(BaseModel):
 @router.post("/api/analyze")
 async def ai_analyze(req: AnalyzeRequest, authorized: bool = Depends(deps.require_admin_api)):
     """
-    AI Analyst khusus admin — terpisah dari chat user.
-    Menerima pertanyaan bisnis, menjawab berdasarkan data nyata dari DB.
-    Tidak ada tool calling, tidak ada akses sistem — hanya analisis data.
+    Enhanced AI Analyst khusus admin — analisis bisnis mendalam.
+    Menggunakan analytics module untuk data komprehensif.
     """
     import os, pathlib
+    from core import analytics
 
     # Load API key dari .env
     env_path = pathlib.Path(__file__).parent.parent / ".env"
@@ -567,61 +567,14 @@ async def ai_analyze(req: AnalyzeRequest, authorized: bool = Depends(deps.requir
     if not api_key:
         raise HTTPException(status_code=503, detail="API key Gemini belum dikonfigurasi.")
 
-    # Kumpulkan data bisnis dari DB
-    with db.get_conn() as conn:
-        total_orders = conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
-        total_revenue = conn.execute("SELECT COALESCE(SUM(total),0) FROM orders WHERE status != 'batal'").fetchone()[0]
-        orders_today = conn.execute(
-            "SELECT COUNT(*), COALESCE(SUM(total),0) FROM orders WHERE date(created_at)=?", (db.today_str(),)
-        ).fetchone()
-        top_prods = conn.execute(
-            """SELECT p.name, SUM(oi.qty) as qty, SUM(oi.qty*oi.unit_price) as rev
-               FROM order_items oi JOIN products p ON p.id=oi.product_id
-               GROUP BY oi.product_id ORDER BY qty DESC LIMIT 8"""
-        ).fetchall()
-        low_stock = conn.execute(
-            "SELECT name, stock, price FROM products WHERE is_active=1 AND stock<=5"
-        ).fetchall()
-        status_counts = conn.execute(
-            "SELECT status, COUNT(*) as n FROM orders GROUP BY status"
-        ).fetchall()
-        categories = conn.execute(
-            "SELECT category, COUNT(*) as n, SUM(price) as total_val FROM products WHERE is_active=1 GROUP BY category"
-        ).fetchall()
-
-    # Susun konteks data untuk AI
-    data_ctx = f"""
-DATA BISNIS KEDAI KOPI GAYO (REAL-TIME dari database SQLite):
-
-=== RINGKASAN ===
-- Total pesanan semua waktu: {total_orders}
-- Total omzet (non-batal): Rp {total_revenue:,}
-- Pesanan hari ini: {orders_today[0]} tiket, omzet Rp {orders_today[1]:,}
-
-=== STATUS PESANAN ===
-{chr(10).join(f"- {r['status']}: {r['n']} tiket" for r in status_counts)}
-
-=== PRODUK TERLARIS (berdasarkan qty terjual) ===
-{chr(10).join(f"- {r['name']}: {r['qty']} unit, Rp {r['rev']:,}" for r in top_prods)}
-
-=== STOK KRITIS (≤5 unit) ===
-{chr(10).join(f"- {r['name']}: sisa {r['stock']} unit (harga Rp {r['price']:,})" for r in low_stock) if low_stock else "Semua stok aman."}
-
-=== KATEGORI PRODUK ===
-{chr(10).join(f"- {r['category']}: {r['n']} produk, total nilai Rp {r['total_val']:,}" for r in categories)}
-""".strip()
-
-    system_prompt = """Kamu adalah analis bisnis AI untuk Kedai Kopi Gayo, sebuah kedai kopi UMKM di Aceh Tengah.
-Tugasmu: menjawab pertanyaan bisnis pemilik kedai berdasarkan DATA NYATA yang diberikan.
-
-ATURAN KETAT:
-1. Jawab HANYA berdasarkan data yang diberikan — jangan mengarang angka.
-2. Berikan analisis yang actionable dan spesifik.
-3. Gunakan bahasa Indonesia yang profesional tapi mudah dipahami.
-4. Format jawaban dengan poin-poin yang jelas bila perlu.
-5. Jangan pernah menyebut, mengakses, atau menjalankan perintah sistem apapun.
-6. Jika ditanya hal yang tidak ada datanya, katakan terang-terangan tidak ada datanya.
-7. Fokus: penjualan, stok, tren, rekomendasi bisnis — BUKAN teknologi atau sistem."""
+    # Kumpulkan data bisnis komprehensif menggunakan analytics module
+    try:
+        business_data = analytics.get_comprehensive_business_data()
+        data_ctx = analytics.format_data_for_ai(business_data)
+        system_prompt = analytics.get_enhanced_system_prompt()
+    except Exception as e:
+        # Fallback jika ada error dalam analytics
+        raise HTTPException(status_code=500, detail=f"Gagal mengumpulkan data bisnis: {str(e)[:150]}")
 
     prompt = f"{data_ctx}\n\n=== PERTANYAAN PEMILIK ===\n{req.question}"
 
@@ -631,19 +584,24 @@ ATURAN KETAT:
         response = client.models.generate_content(
             model=config.MODEL_NAME,
             contents=prompt,
-            config={"system_instruction": system_prompt, "temperature": 0.3, "max_output_tokens": 800}
+            config={
+                "system_instruction": system_prompt, 
+                "temperature": 0.3,  # Lower temp for consistent analysis
+                "max_output_tokens": 1200  # Increased for detailed analysis
+            }
         )
         answer = response.text or "AI tidak memberikan jawaban."
-        # Log
+        
+        # Log ke admin_logs
         with db.get_conn() as conn:
             conn.execute(
                 "INSERT INTO admin_logs (action, detail, created_at) VALUES (?,?,?)",
                 ("AI_ANALYST", f"Q: {req.question[:80]}...", db.now_str())
             )
+        
         return {"ok": True, "answer": answer, "data_snapshot": data_ctx}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"AI error: {str(e)[:200]}")
-
 @router.get("/export/orders.csv")
 async def export_orders_csv(date: str = Query(None), authorized: bool = Depends(deps.require_admin)):
     target_date = date or db.today_str()

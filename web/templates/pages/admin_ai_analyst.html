@@ -1,4 +1,4 @@
-{% extends "base_admin.html" %}
+﻿{% extends "base_admin.html" %}
 {% block title %}AI Analyst — Kedai Kopi Gayo Admin{% endblock %}
 {% block breadcrumb %}AI Analyst{% endblock %}
 
@@ -119,7 +119,7 @@
         </div>
         <div>
           <h1 style="font-family:'EB Garamond',serif;font-size:1.5rem;color:#e2d9cc;line-height:1;">AI Business Analyst</h1>
-          <p style="font-size:11px;color:#9e9080;margin-top:2px;">Analisis data penjualan kedai menggunakan Gemini AI</p>
+          <p style="font-size:11px;color:#9e9080;margin-top:2px;">Analisis bisnis mendalam & rekomendasi strategis dengan AI</p>
         </div>
       </div>
       <!-- Security badge -->
@@ -137,8 +137,16 @@
         <!-- Pesan sistem awal -->
         <div class="msg sys">
           <div class="msg-bubble">
-            Halo! Saya AI analyst bisnis khusus admin. Saya bisa membantu menganalisis penjualan, tren produk, stok, dan memberikan rekomendasi bisnis berdasarkan data nyata kedai.
-            Tanya apa saja soal bisnis — saya tidak dapat akses sistem atau menjalankan perintah apapun.
+            👋 Halo! Saya AI Business Analyst untuk Kedai Kopi Gayo.
+            
+Saya bisa membantu Anda dengan:
+📊 Analisis penjualan & tren mendalam
+💡 Rekomendasi strategis inventory management
+🎯 Identifikasi peluang bundling & cross-sell
+👥 Insight pelanggan & loyalitas
+⏰ Optimasi operasional (jam sibuk, hari terbaik)
+
+Semua analisis berdasarkan data nyata kedai — saya tidak memiliki akses ke sistem atau perintah apapun. Tanya apa saja tentang bisnis!
           </div>
         </div>
       </div>
@@ -158,12 +166,16 @@
       <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:#9e9080;margin-bottom:8px;">Pertanyaan Cepat</div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;">
         {% set suggestions = [
-          "Produk apa yang paling laku minggu ini?",
-          "Stok mana yang perlu segera diisi?",
-          "Bagaimana tren penjualan hari ini?",
-          "Kategori produk mana yang menghasilkan omzet terbesar?",
-          "Berikan rekomendasi promosi berdasarkan data penjualan.",
-          "Produk mana yang jarang terjual dan perlu dievaluasi?",
+          "Analisis produk terlaris dan berikan rekomendasi stok",
+          "Produk mana yang underperforming dan apa solusinya?",
+          "Bagaimana tren penjualan 7 hari terakhir?",
+          "Berikan rekomendasi bundling produk berdasarkan pola pembelian",
+          "Kapan jam dan hari tersibuk kedai?",
+          "Kategori mana yang paling menguntungkan?",
+          "Identifikasi overstock dan berikan solusi",
+          "Siapa pelanggan setia dan bagaimana mempertahankan mereka?",
+          "Produk mana yang harus dipromosikan bulan ini?",
+          "Analisis margin keuntungan per kategori produk",
         ] %}
         {% for s in suggestions %}
         <button class="suggest-chip" onclick="fillQuestion(this.dataset.q)" data-q="{{ s }}">
