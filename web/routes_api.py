@@ -182,6 +182,19 @@ class LocalFallbackLLM:
         last_lower = clean_msg.lower()
         matched = _match_products_from_text(clean_msg, limit=1)
 
+        # BUGFIX: Handle "jumlah X atas nama Y" pattern without needing "pesan" keyword
+        # This fixes AI getting stuck showing menu instead of creating order
+        qty_pattern = re.search(r"(?:jumlah|qty)\s*(\d{1,2})", clean_msg, re.I)
+        name_pattern = re.search(r"(?:atas\s+nama|a/n|nama)\s+([A-Za-z0-9 .,'-]{2,50})", clean_msg, re.I)
+        
+        if qty_pattern and name_pattern and matched:
+            qty = max(1, min(20, int(qty_pattern.group(1))))
+            cust = name_pattern.group(1).strip()
+            return llm.LLMResponse(
+                text="",
+                calls=[{"name": "create_order", "args": {"customer_name": cust, "items": [{"product_id": matched[0]["id"], "qty": qty}]}}],
+            )
+
         if any(w in last_lower for w in ["pesan", "order", "beli"]):
             if not matched:
                 return llm.LLMResponse(text="Memeriksa daftar menu...", calls=[{"name": "search_products", "args": {"query": ""}}])
