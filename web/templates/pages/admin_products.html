@@ -1,5 +1,5 @@
-﻿{% extends "base_admin.html" %}
-{% block title %}Kelola Produk — Panel Admin Kedai Kopi Gayo{% endblock %}
+{% extends "base_admin.html" %}
+{% block title %}Kelola Produk � Panel Admin Kedai Kopi Gayo{% endblock %}
 {% block breadcrumb %}Kelola Katalog & Inventaris{% endblock %}
 
 {% block head %}
@@ -41,7 +41,7 @@
 {% block content %}
 <div class="space-y-5">
 
-  <!-- ── Header ── -->
+  <!-- -- Header -- -->
   <div
     class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[rgba(188,163,127,0.12)] pb-5">
     <div>
@@ -65,7 +65,7 @@
     </div>
   </div>
 
-  <!-- ── Filter ── -->
+  <!-- -- Filter -- -->
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-2">
       <input type="text" id="search-input" placeholder="Cari produk..." oninput="filterTable()"
@@ -86,7 +86,7 @@
     </span>
   </div>
 
-  <!-- ── Tabel ── -->
+  <!-- -- Tabel -- -->
   <div class="bg-[#12100D] border border-[rgba(188,163,127,0.18)] overflow-hidden">
     <div class="overflow-x-auto">
       <table class="w-full text-left text-xs" id="products-table">
@@ -120,7 +120,7 @@
 
             <td class="p-3">
               <div class="font-serif font-bold text-on-surface text-sm">{{ p.name }}</div>
-              <div class="text-[10px] text-tertiary truncate max-w-xs mt-0.5">{{ p.description or '—' }}</div>
+              <div class="text-[10px] text-tertiary truncate max-w-xs mt-0.5">{{ p.description or '�' }}</div>
               <div class="text-[10px] font-mono text-primary/60 mt-0.5">{{ p.sku or 'GYO-' ~ p.id }}</div>
             </td>
 
@@ -174,9 +174,9 @@
   </div>
 </div>
 
-<!-- ══════════════════════════════════════════════
+<!-- ----------------------------------------------
      DRAWER: EDIT PRODUK (semua field + upload foto)
-══════════════════════════════════════════════ -->
+---------------------------------------------- -->
 <div id="overlay" onclick="closeEditDrawer()"
   class="fixed inset-0 bg-black/60 z-40 hidden transition-opacity duration-200"></div>
 
@@ -201,7 +201,7 @@
 
     <input type="hidden" id="edit-product-id">
 
-    <!-- ── FOTO ── -->
+    <!-- -- FOTO -- -->
     <div>
       <label class="block text-[11px] uppercase tracking-wider text-tertiary mb-2">Foto Produk</label>
       <div class="flex items-start gap-4">
@@ -220,7 +220,7 @@
             <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden"
               onchange="previewImage(this)">
           </label>
-          <p class="text-[10px] text-tertiary">JPG, PNG, WebP, GIF · Maks 3 MB</p>
+          <p class="text-[10px] text-tertiary">JPG, PNG, WebP, GIF � Maks 3 MB</p>
           <!-- URL manual -->
           <input type="text" id="edit-image-url" maxlength="300" placeholder="Atau tempel URL gambar..."
             oninput="previewUrl(this.value)"
@@ -230,7 +230,7 @@
       <div id="upload-status" class="text-[11px] mt-1 hidden"></div>
     </div>
 
-    <!-- ── NAMA & SKU ── -->
+    <!-- -- NAMA & SKU -- -->
     <div class="grid grid-cols-3 gap-3">
       <div class="col-span-2">
         <label class="block text-[11px] uppercase tracking-wider text-tertiary mb-1.5">Nama Produk *</label>
@@ -244,7 +244,7 @@
       </div>
     </div>
 
-    <!-- ── KATEGORI & HARGA & STOK ── -->
+    <!-- -- KATEGORI & HARGA & STOK -- -->
     <div class="grid grid-cols-3 gap-3">
       <div>
         <label class="block text-[11px] uppercase tracking-wider text-tertiary mb-1.5">Kategori *</label>
@@ -268,14 +268,14 @@
       </div>
     </div>
 
-    <!-- ── DESKRIPSI ── -->
+    <!-- -- DESKRIPSI -- -->
     <div>
       <label class="block text-[11px] uppercase tracking-wider text-tertiary mb-1.5">Deskripsi</label>
       <textarea id="edit-description" rows="3" maxlength="500"
         class="w-full bg-[#12100D] border border-[rgba(188,163,127,0.25)] px-3 py-2 text-on-surface focus:border-primary focus:outline-none leading-relaxed"></textarea>
     </div>
 
-    <!-- ── ASAL & PROSES ── -->
+    <!-- -- ASAL & PROSES -- -->
     <div class="grid grid-cols-2 gap-3">
       <div>
         <label class="block text-[11px] uppercase tracking-wider text-tertiary mb-1.5">Asal</label>
@@ -289,23 +289,23 @@
       </div>
     </div>
 
-    <!-- ── TASTING NOTES ── -->
+    <!-- -- TASTING NOTES -- -->
     <div>
       <label class="block text-[11px] uppercase tracking-wider text-tertiary mb-1.5">Tasting Notes</label>
       <input type="text" id="edit-tasting-notes" maxlength="200" placeholder="Karamel, Dark Chocolate, Spices..."
         class="w-full bg-[#12100D] border border-[rgba(188,163,127,0.25)] px-3 py-2 text-on-surface focus:border-primary focus:outline-none">
     </div>
 
-    <!-- ── KONTEKS AI ── -->
+    <!-- -- KONTEKS AI -- -->
     <div>
       <label class="block text-[11px] uppercase tracking-wider text-tertiary mb-1.5">Konteks untuk AI Chatbot</label>
       <textarea id="edit-ai-context" rows="3" maxlength="600"
         placeholder="Info tambahan untuk asisten AI saat merekomendasikan produk ini..."
         class="w-full bg-[#12100D] border border-[rgba(188,163,127,0.25)] px-3 py-2 text-on-surface focus:border-primary focus:outline-none leading-relaxed"></textarea>
-      <p class="text-[10px] text-tertiary mt-1">Harga dikunci di backend — AI tidak bisa mengubahnya.</p>
+      <p class="text-[10px] text-tertiary mt-1">Harga dikunci di backend � AI tidak bisa mengubahnya.</p>
     </div>
 
-    <!-- ── STATUS AKTIF ── -->
+    <!-- -- STATUS AKTIF -- -->
     <div class="flex items-center gap-3 p-3 bg-[#12100D] border border-[rgba(188,163,127,0.1)]">
       <input type="checkbox" id="edit-is-active" class="w-4 h-4 accent-primary cursor-pointer">
       <label for="edit-is-active" class="text-xs text-on-surface cursor-pointer">Produk aktif (tampil di katalog & dapat
@@ -317,7 +317,7 @@
   </div>
 
   <!-- Footer -->
-  <div class="shrink-0 px-6 py-4 border-t border-[rgba(188,163,127,0.15)] bg-[#0A0806] flex gap-3">
+  <div class="shrink-0 px-6 py-4 border-t border-[rgba(188,163,127,0.15)] bg-[#0A0806] flex gap-3" style="margin-bottom: env(safe-area-inset-bottom, 0px);">
     <button onclick="closeEditDrawer()"
       class="flex-1 py-2.5 border border-[rgba(188,163,127,0.25)] text-xs uppercase tracking-wider text-tertiary hover:text-on-surface transition-colors">
       Batal
@@ -329,9 +329,9 @@
   </div>
 </aside>
 
-<!-- ══════════════════════════════════════════════
+<!-- ----------------------------------------------
      DRAWER: TAMBAH PRODUK BARU
-══════════════════════════════════════════════ -->
+---------------------------------------------- -->
 <div id="add-overlay" onclick="closeAddDrawer()"
   class="fixed inset-0 bg-black/60 z-[55] hidden transition-opacity duration-200"></div>
 
@@ -348,7 +348,7 @@
     </button>
   </div>
 
-  <div class="flex-1 px-6 py-5 space-y-4 text-xs overflow-y-auto overscroll-contain" style="min-height: 0; -webkit-overflow-scrolling: touch; padding-bottom: 120px;">
+  <div class="flex-1 px-6 py-5 space-y-4 text-xs overflow-y-auto overscroll-contain" style="min-height: 0; -webkit-overflow-scrolling: touch; padding-bottom: 250px;">
     <div class="grid grid-cols-2 gap-3">
       <div class="col-span-2">
         <label class="block text-[11px] uppercase tracking-wider text-tertiary mb-1.5">Nama Produk *</label>
@@ -412,7 +412,7 @@
     <p id="add-err" class="text-rose-400 text-[11px] hidden"></p>
   </div>
 
-  <div class="shrink-0 px-6 py-4 border-t border-[rgba(188,163,127,0.15)] bg-[#0A0806] flex gap-3">
+  <div class="shrink-0 px-6 py-4 border-t border-[rgba(188,163,127,0.15)] bg-[#0A0806] flex gap-3" style="margin-bottom: env(safe-area-inset-bottom, 0px);">
     <button onclick="closeAddDrawer()"
       class="flex-1 py-2.5 border border-[rgba(188,163,127,0.25)] text-xs uppercase tracking-wider text-tertiary hover:text-on-surface transition-colors">Batal</button>
     <button id="btn-add-product" onclick="submitAddProduct()"
@@ -422,14 +422,14 @@
   </div>
 </aside>
 
-<!-- ══ MODAL HAPUS ══ -->
+<!-- -- MODAL HAPUS -- -->
 <div id="delete-modal" class="fixed inset-0 z-[60] hidden items-center justify-center px-4">
   <div class="absolute inset-0 bg-black/70" onclick="closeDeleteModal()"></div>
   <div class="relative bg-[#12100D] border border-rose-800/50 p-7 max-w-sm w-full text-center space-y-4 shadow-2xl">
     <span class="material-symbols-outlined text-4xl text-rose-400">warning</span>
     <h3 class="font-serif text-xl text-on-surface">Hapus Produk?</h3>
     <p id="delete-msg" class="text-xs text-tertiary leading-relaxed"></p>
-    <p class="text-[11px] text-tertiary/60">Produk dinonaktifkan — tidak tampil di katalog. Data pesanan lama tetap ada.
+    <p class="text-[11px] text-tertiary/60">Produk dinonaktifkan � tidak tampil di katalog. Data pesanan lama tetap ada.
     </p>
     <div class="flex gap-3 pt-2">
       <button onclick="closeDeleteModal()"
@@ -442,7 +442,7 @@
   </div>
 </div>
 
-<!-- ══ TOAST ══ -->
+<!-- -- TOAST -- -->
 <div id="toast"
   class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-3 text-xs font-semibold shadow-xl hidden z-[70] transition-all duration-200">
 </div>
@@ -451,15 +451,15 @@
 
 {% block scripts %}
 <script>
-  /* ════════════════════════════════════════════════
+  /* ------------------------------------------------
      STATE
-  ════════════════════════════════════════════════ */
+  ------------------------------------------------ */
   let pendingChanges = {};  // batch quick-edit harga/stok
   let _deleteId = null;
 
-  /* ════════════════════════════════════════════════
+  /* ------------------------------------------------
      TOAST
-  ════════════════════════════════════════════════ */
+  ------------------------------------------------ */
   function toast(msg, type = 'ok') {
     const el = document.getElementById('toast');
     el.textContent = msg;
@@ -472,9 +472,9 @@
     el._t = setTimeout(() => el.classList.add('hidden'), 3500);
   }
 
-  /* ════════════════════════════════════════════════
+  /* ------------------------------------------------
      QUICK-EDIT BATCH (harga & stok di tabel)
-  ════════════════════════════════════════════════ */
+  ------------------------------------------------ */
   function markChanged(id, field, val) {
     if (!pendingChanges[id]) pendingChanges[id] = { id: parseInt(id) };
     pendingChanges[id][field] = parseInt(val);
@@ -504,9 +504,9 @@
     finally { btn.textContent = 'Simpan Semua'; btn.disabled = false; }
   }
 
-  /* ════════════════════════════════════════════════
+  /* ------------------------------------------------
      FILTER TABEL
-  ════════════════════════════════════════════════ */
+  ------------------------------------------------ */
   function filterTable() {
     const q = document.getElementById('search-input').value.toLowerCase();
     const cat = document.getElementById('cat-filter').value;
@@ -517,9 +517,9 @@
     });
   }
 
-  /* ════════════════════════════════════════════════
+  /* ------------------------------------------------
      EDIT DRAWER
-  ════════════════════════════════════════════════ */
+  ------------------------------------------------ */
   function openEditDrawer(prod) {
     document.getElementById('edit-product-id').value = prod.id;
     document.getElementById('edit-id-badge').textContent = '#' + prod.id;
@@ -602,8 +602,8 @@
     const price = parseInt(document.getElementById('edit-price').value);
     const stock = parseInt(document.getElementById('edit-stock').value);
     if (name.length < 2) { showErr(err, 'Nama minimal 2 karakter.'); return; }
-    if (isNaN(price) || price < 0) { showErr(err, 'Harga harus ≥ 0.'); return; }
-    if (isNaN(stock) || stock < 0) { showErr(err, 'Stok harus ≥ 0.'); return; }
+    if (isNaN(price) || price < 0) { showErr(err, 'Harga harus = 0.'); return; }
+    if (isNaN(stock) || stock < 0) { showErr(err, 'Stok harus = 0.'); return; }
     err.classList.add('hidden');
 
     btn.disabled = true;
@@ -630,7 +630,7 @@
         const upData = await upResp.json();
         if (!upResp.ok) throw new Error(upData.detail || 'Gagal upload foto');
         imageUrl = upData.url;
-        statusEl.textContent = '✓ Foto berhasil diupload';
+        statusEl.textContent = '? Foto berhasil diupload';
         statusEl.className = 'text-[11px] mt-1 text-emerald-400';
       }
 
@@ -671,9 +671,9 @@
 
   function showErr(el, msg) { el.textContent = msg; el.classList.remove('hidden'); }
 
-  /* ════════════════════════════════════════════════
+  /* ------------------------------------------------
      TAMBAH PRODUK BARU
-  ════════════════════════════════════════════════ */
+  ------------------------------------------------ */
   function openAddDrawer() {
     ['new-name', 'new-price', 'new-stock', 'new-sku', 'new-description', 'new-image-url', 'new-tasting-notes'].forEach(id => {
       const el = document.getElementById(id);
@@ -709,8 +709,8 @@
     const stock = parseInt(document.getElementById('new-stock').value);
 
     if (name.length < 2) { showErr(err, 'Nama minimal 2 karakter.'); return; }
-    if (isNaN(price) || price < 0) { showErr(err, 'Harga harus ≥ 0.'); return; }
-    if (isNaN(stock) || stock < 0) { showErr(err, 'Stok harus ≥ 0.'); return; }
+    if (isNaN(price) || price < 0) { showErr(err, 'Harga harus = 0.'); return; }
+    if (isNaN(stock) || stock < 0) { showErr(err, 'Stok harus = 0.'); return; }
     err.classList.add('hidden');
 
     btn.disabled = true;
@@ -781,9 +781,9 @@
     }
   }
 
-  /* ════════════════════════════════════════════════
+  /* ------------------------------------------------
      HAPUS PRODUK
-  ════════════════════════════════════════════════ */
+  ------------------------------------------------ */
   function confirmDelete(id, name) {
     _deleteId = id;
     document.getElementById('delete-msg').textContent = `Yakin ingin menghapus produk "${name}" (ID: ${id})?`;
@@ -813,3 +813,5 @@
   }
 </script>
 {% endblock %}
+
+
