@@ -1,4 +1,4 @@
-{% extends "base_admin.html" %}
+﻿{% extends "base_admin.html" %}
 {% block title %}Kelola Produk — Panel Admin Kedai Kopi Gayo{% endblock %}
 {% block breadcrumb %}Kelola Katalog & Inventaris{% endblock %}
 
@@ -348,7 +348,7 @@
     </button>
   </div>
 
-  <div class="flex-1 px-6 py-5 space-y-4 text-xs overflow-y-auto">
+  <div class="flex-1 px-6 py-5 space-y-4 text-xs overflow-y-auto overscroll-contain" style="min-height: 0; -webkit-overflow-scrolling: touch; padding-bottom: 120px;">
     <div class="grid grid-cols-2 gap-3">
       <div class="col-span-2">
         <label class="block text-[11px] uppercase tracking-wider text-tertiary mb-1.5">Nama Produk *</label>
@@ -556,7 +556,10 @@
     requestAnimationFrame(() => {
       document.getElementById('edit-drawer').classList.remove('translate-x-full');
     });
-    document.body.style.overflow = 'hidden';
+    // Don't disable body scroll on mobile - causes issues with keyboard
+    if (window.innerWidth >= 768) {
+      document.body.style.overflow = 'hidden';
+    }
   }
 
   function closeEditDrawer() {
@@ -684,13 +687,20 @@
     requestAnimationFrame(() => {
       document.getElementById('add-drawer').classList.remove('translate-x-full');
     });
-    document.body.style.overflow = 'hidden';
+    // Don't disable body scroll on mobile - causes issues with keyboard
+    if (window.innerWidth >= 768) {
+      document.body.style.overflow = 'hidden';
+    }
   }
   function closeAddDrawer() {
     document.getElementById('add-drawer').classList.add('translate-x-full');
     document.getElementById('add-overlay').classList.add('hidden');
     document.body.style.overflow = '';
   }
+    // Blur any focused input to close mobile keyboard
+    if (document.activeElement) {
+      document.activeElement.blur();
+    }
   async function submitAddProduct() {
     const btn = document.getElementById('btn-add-product');
     const err = document.getElementById('add-err');
