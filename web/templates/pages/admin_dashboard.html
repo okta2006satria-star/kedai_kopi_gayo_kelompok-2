@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Kedai Kopi Gayo Admin</title>
+<link rel="icon" type="image/svg+xml" href="/static/img/logo-gayo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --grad:linear-gradient(135deg,#e3fbb0 0%,#8ef0d6 45%,#3cc4b4 100%);
+  --m1:#e3fbb0;--m2:#7ee8d0;--m3:#3cc4b4;
+  --glass-bg:rgba(86,90,82,.42);
+  --card-bg:rgba(255,255,255,.075);
+  --card-bd:rgba(255,255,255,.14);
+  --muted:rgba(255,255,255,.66);
+  --out:cubic-bezier(.16,1,.3,1);
+  --ease:cubic-bezier(.65,0,.35,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:min(calc(100vw/144),calc(100vh/81))}
+body{
+  height:100vh;overflow:hidden;
+  font-family:'Manrope',system-ui,sans-serif;
+  color:#fff;background:#1b1a14;
+  -webkit-font-smoothing:antialiased;
+  user-select:none;
+}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+:focus-visible{outline:2px solid var(--m2);outline-offset:2px}
+
+.glass{
+  background:var(--glass-bg);
+  backdrop-filter:blur(14px) saturate(1.2);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3rem 8rem -3rem rgba(30,28,20,.55);
+}
+
+/* ═══ ROOM BACKGROUND (#room) ═══ */
+#room{position:fixed;inset:-3%;z-index:0;overflow:hidden;pointer-events:none;transition:transform .9s var(--out)}
+body.intro-blur #room{transform:scale(1.04)}
+.room-media{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transform:scale(1.06);animation:room-glide 24s ease-in-out infinite alternate;
+}
+@keyframes room-glide{
+  0%{transform:scale(1.05) translate3d(-1.2%,0,0)}
+  50%{transform:scale(1.09) translate3d(1%,-1%,0)}
+  100%{transform:scale(1.05) translate3d(-0.4%,0.8%,0)}
+}
+#sun{
+  position:absolute;inset:0;mix-blend-mode:soft-light;
+  background:radial-gradient(40% 50% at 18% 30%,rgba(255,236,190,.42),transparent 70%);
+  transition:opacity .6s;
+}
+.vignette{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,transparent 35%,rgba(16,14,10,.62) 100%)}
+#dim{position:absolute;inset:0;background:#1b1a14;opacity:.12;transition:opacity 1s var(--out)}
+
+/* ═══ SPATIAL STAGE ═══ */
+#stage{
+  position:fixed;inset:0;z-index:10;
+  perspective:1600px;transform-style:preserve-3d;
+  pointer-events:none;
+}
+#uiLayer{
+  position:absolute;inset:0;transform-style:preserve-3d;
+  transition:transform 1.4s var(--out),opacity 1s;
+}
+body.intro-blur #uiLayer{transform:translateZ(-260px) translateY(6rem) scale(.9);opacity:0}
+
+/* ═══ TAB BAR (TOP CENTRE) ═══ */
+.tabbar{
+  position:absolute;left:50%;top:3.2rem;transform:translateX(-50%);
+  height:6rem;padding:.6rem;border-radius:999px;
+  display:flex;align-items:center;gap:.4rem;pointer-events:auto;
+  transition:transform .9s var(--spring) .15s,opacity .6s .15s;
+}
+body.intro-blur .tabbar{transform:translate(-50%,-4rem);opacity:0}
+.tab-brand{
+  position:relative;z-index:1;width:4rem;height:4rem;margin:0 .4rem;
+  border-radius:1.2rem;overflow:hidden;flex-shrink:0;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.22);transition:transform .2s;
+}
+.tab-brand:hover{transform:scale(1.06)}
+.tab-brand img{width:100%;height:100%;display:block}
+.tab-ind{
+  position:absolute;top:.6rem;bottom:.6rem;left:.6rem;
+  border-radius:999px;background:#fff;
+  transition:left .7s var(--spring),width .7s var(--spring);
+  z-index:0;
+}
+.tab{
+  position:relative;z-index:1;height:4.8rem;padding:0 1.8rem;border-radius:999px;
+  display:inline-flex;align-items:center;gap:.8rem;
+  font-size:1.45rem;font-weight:600;color:#fff;white-space:nowrap;
+  transition:color .35s;
+}
+.tab.active{color:#1b1d19}
+.tab svg{width:1.8rem;height:1.8rem;flex-shrink:0}
+.tab-add{
+  position:relative;z-index:1;width:4.8rem;height:4.8rem;border-radius:50%;
+  display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff;
+  transition:transform .35s var(--spring),background .2s;
+}
+.tab-add:hover{transform:rotate(90deg);background:rgba(255,255,255,.24)}
+
+/* ═══ LEFT ICON RAIL ═══ */
+.rail{
+  position:absolute;left:11.4rem;top:24.4rem;width:6.4rem;padding:.8rem;
+  border-radius:999px;display:flex;flex-direction:column;gap:.8rem;pointer-events:auto;
+  transition:transform .9s var(--spring) .25s,opacity .6s .25s;
+}
+body.intro-blur .rail{transform:translateX(-4rem);opacity:0}
+.rail-btn{
+  position:relative;width:4.8rem;height:4.8rem;border-radius:50%;
+  display:grid;place-items:center;color:#fff;
+  transition:transform .3s var(--spring),background .25s,color .25s;
+}
+.rail-btn svg{width:2rem;height:2rem}
+.rail-btn:hover{transform:scale(1.08);background:rgba(255,255,255,.16)}
+.rail-btn.active{background:#fff;color:#1b1d19}
+.rail-tip{
+  position:absolute;left:6.4rem;top:50%;transform:translateY(-50%) translateX(-.8rem);
+  padding:.6rem 1.2rem;border-radius:999px;font-size:1.25rem;font-weight:600;white-space:nowrap;
+  background:rgba(30,32,28,.78);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.2);
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .25s var(--out);
+}
+.rail-btn:hover .rail-tip{opacity:1;transform:translateY(-50%) translateX(0)}
+
+/* ═══ FLOATING SPATIAL WINDOW ═══ */
+.win{
+  position:absolute;left:20.4rem;top:11.2rem;width:111.8rem;height:63.4rem;
+  border-radius:4.2rem;pointer-events:auto;overflow:hidden;
+}
+.card{
+  position:absolute;border-radius:2.8rem;
+  background:var(--card-bg);border:1px solid var(--card-bd);
+  transition:transform .55s var(--out),opacity .5s,background .4s,box-shadow .35s;
+}
+.card:hover{background:rgba(255,255,255,.1)}
+body.intro-blur .card{opacity:0;transform:translateY(2.4rem)}
+.card.dip{transform:scale(.97);opacity:.72}
+
+/* 6.1 Live Camera / Orders Tile */
+.cam-card{
+  left:2.2rem;top:1.8rem;width:53.6rem;height:27rem;overflow:hidden;cursor:pointer;z-index:5;
+  transition:left .75s var(--ease),top .75s var(--ease),width .75s var(--ease),height .75s var(--ease),border-radius .75s var(--ease);
+}
+.cam-card.expanded{
+  left:1.6rem;top:1.6rem;width:108.6rem;height:60.2rem;border-radius:3rem;z-index:40;cursor:default;
+  background:rgba(24,25,22,.94);backdrop-filter:blur(14px);
+}
+.cam-feed{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transform:scale(1.22);transform-origin:62% 45%;filter:contrast(1.06);
+  transition:opacity .5s,transform 10s ease-out;
+}
+.cam-card.expanded .cam-feed{opacity:.14;transform:scale(1.05)}
+.cam-scan{
+  position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.22;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.4) 0 1px,transparent 1px 3px);
+}
+.cam-grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,transparent 35%,transparent 52%,rgba(0,0,0,.78) 100%);pointer-events:none}
+.cam-top{position:absolute;left:1.8rem;right:1.8rem;top:1.6rem;display:flex;justify-content:space-between;align-items:center;z-index:3}
+.live-chip{display:inline-flex;align-items:center;gap:.7rem;padding:.5rem 1.1rem;border-radius:999px;background:rgba(20,22,19,.55);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.18);font-size:1.2rem;font-weight:600}
+.live-dot{width:.8rem;height:.8rem;border-radius:50%;background:var(--m2);animation:pulse-mint 1.6s infinite}
+@keyframes pulse-mint{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+.last-updated{font-size:1.1rem;color:var(--muted);margin-top:.4rem;font-weight:500}
+.rec-clock{font-size:1.2rem;font-weight:600;letter-spacing:.08em;padding:.45rem 1rem;border-radius:999px;background:rgba(20,22,19,.5);border:1px solid rgba(255,255,255,.14)}
+.cam-foot{position:absolute;left:2rem;right:2rem;bottom:1.8rem;display:flex;justify-content:space-between;align-items:flex-end;z-index:3}
+.cam-title{font-size:2rem;font-weight:700;line-height:1.15}
+.cam-sub{font-size:1.3rem;color:var(--muted);margin-top:.2rem}
+.cam-cta{padding:.7rem 1.4rem;border-radius:999px;background:var(--grad);color:#102a27;font-size:1.2rem;font-weight:700;white-space:nowrap}
+.cam-wipe{position:absolute;inset:0;background:#141512;clip-path:inset(0 0 100% 0);transition:clip-path .35s var(--ease);z-index:4;pointer-events:none}
+.cam-wipe.on{clip-path:inset(0 0 0 0)}
+
+/* Expanded Orders Table View inside cam-card */
+.orders-panel{
+  position:absolute;inset:5.8rem 2rem 2rem;z-index:6;display:none;flex-direction:column;gap:1.2rem;
+}
+.cam-card.expanded .orders-panel{display:flex}
+.orders-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.orders-toolbar input[type=date]{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:.6rem 1.3rem;font-size:1.3rem}
+.pill-btn{padding:.7rem 1.4rem;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:1.25rem;font-weight:600;display:inline-flex;align-items:center;gap:.6rem}
+.pill-btn:hover{background:rgba(255,255,255,.24)}
+.pill-btn.mint{background:var(--grad);color:#102a27;border:0}
+.orders-scroll{flex:1;overflow-y:auto;border-radius:1.8rem;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.22)}
+.o-table{width:100%;border-collapse:collapse;font-size:1.35rem}
+.o-table th{position:sticky;top:0;text-align:left;padding:1.2rem 1.4rem;font-size:1.1rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);background:rgba(20,22,19,.92);border-bottom:1px solid rgba(255,255,255,.12)}
+.o-table td{padding:1.1rem 1.4rem;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:middle}
+.o-table tr:hover td{background:rgba(255,255,255,.04)}
+.o-sel{background:rgba(20,22,19,.85);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:.5rem 1.1rem;font-size:1.25rem;cursor:pointer}
+
+/* 6.2 Dial Card (Roaster / Target Kedai) */
+.dial-card{
+  left:57.8rem;top:1.8rem;width:51.8rem;height:40.2rem;padding:2.2rem 2.4rem;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+}
+.dial-hd{width:100%;display:flex;justify-content:space-between;align-items:flex-start}
+.dial-hd h2{font-size:2.4rem;font-weight:600;line-height:1.15}
+.dial-status{display:inline-flex;align-items:center;gap:.6rem;margin-top:.6rem;padding:.4rem 1rem;border-radius:999px;background:rgba(255,255,255,.1);font-size:1.2rem;font-weight:600}
+.dial-status i{width:.7rem;height:.7rem;border-radius:50%;background:var(--m2)}
+.dial-gear{width:3.8rem;height:3.8rem;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;transition:transform .4s var(--spring)}
+.dial-gear:hover{transform:rotate(120deg)}
+.dial-wrap{position:relative;width:24.5rem;height:24.5rem;display:grid;place-items:center;touch-action:none;cursor:grab}
+.dial-wrap:active{cursor:grabbing}
+.dial-wrap svg{width:100%;height:100%;overflow:visible}
+.dial-center{
+  position:absolute;width:6.4rem;height:6.4rem;border-radius:50%;
+  background:rgba(30,32,28,.75);border:1px solid rgba(255,255,255,.2);
+  display:grid;place-items:center;box-shadow:0 0 2.4rem rgba(126,232,208,.45);
+  transition:box-shadow .3s,opacity .3s;
+}
+.dial-center.off{box-shadow:none;opacity:.6}
+.dial-foot{text-align:center}
+.dial-big{font-size:4.2rem;font-weight:700;line-height:1}
+.dial-cap{font-size:1.25rem;color:var(--muted);margin-top:.3rem}
+
+/* 6.3 Scene Pill */
+.scene-card{
+  left:2.2rem;top:30.6rem;width:26.2rem;height:7rem;border-radius:999px;padding:0 1rem;
+  display:flex;align-items:center;gap:1.1rem;overflow:hidden;position:absolute;
+}
+.scene-ico{width:5rem;height:5rem;border-radius:50%;background:var(--grad);color:#102a27;display:grid;place-items:center;flex-shrink:0}
+.scene-ico.spin svg{animation:spin 2.4s linear}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scene-txt strong{display:block;font-size:1.55rem;font-weight:700;line-height:1.2}
+.scene-txt small{font-size:1.2rem;color:var(--muted)}
+.scene-play{margin-left:auto;width:4.2rem;height:4.2rem;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;transition:transform .2s,background .2s}
+.scene-play:hover{transform:scale(1.06);background:rgba(255,255,255,.28)}
+.ripple{position:absolute;border-radius:50%;background:rgba(227,251,176,.45);transform:scale(0);animation:rip .65s var(--out) forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+
+/* 6.4 Stok Kritis Card */
+.vac-card{
+  left:2.2rem;top:39.4rem;width:26.2rem;height:22.2rem;padding:1.8rem 2rem;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.vac-top{display:flex;justify-content:space-between;align-items:flex-start}
+.vac-icons{display:flex;gap:.8rem}
+.vac-ic{width:4rem;height:4rem;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center}
+.vac-ic.spin svg{animation:spin 2.5s linear infinite}
+.vac-status{font-size:1.2rem;font-weight:600;color:var(--m2)}
+.vac-list{display:flex;flex-direction:column;gap:.45rem;margin:.6rem 0}
+.vac-item{display:flex;justify-content:space-between;font-size:1.2rem;color:var(--muted)}
+.vac-item b{color:#fff;font-weight:600}
+.vac-bar{height:.5rem;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.vac-bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .4s}
+.vac-foot{display:flex;justify-content:space-between;align-items:center}
+.vac-foot strong{display:block;font-size:1.6rem}
+.vac-foot small{font-size:1.15rem;color:var(--muted)}
+.toggle{width:4.4rem;height:2.5rem;border-radius:999px;background:rgba(255,255,255,.22);padding:.3rem;position:relative;transition:background .25s}
+.toggle::after{content:"";display:block;width:1.9rem;height:1.9rem;border-radius:50%;background:#fff;transition:transform .3s var(--spring)}
+.toggle.on{background:var(--m3)}
+.toggle.on::after{transform:translateX(1.9rem)}
+
+/* 6.5 Mint Gradient Omzet & Pesanan Card */
+.lights-card{
+  left:30.2rem;top:30.6rem;width:25.6rem;height:22.4rem;padding:2rem;
+  display:flex;flex-direction:column;justify-content:space-between;
+  background:var(--grad);color:#102a27;border-color:rgba(255,255,255,.45);
+}
+.lights-card.off{background:var(--card-bg);color:#fff;border-color:var(--card-bd)}
+.lights-top{display:flex;justify-content:space-between;align-items:flex-start}
+.bulb-ic{width:4.4rem;height:4.4rem;border-radius:50%;background:rgba(16,42,39,.1);display:grid;place-items:center}
+.lights-card.off .bulb-ic{background:rgba(255,255,255,.12)}
+.lights-val{font-size:2.7rem;font-weight:700;line-height:1.1}
+.lights-sub{font-size:1.25rem;opacity:.82;margin-top:.3rem}
+.lights-foot{display:flex;justify-content:space-between;align-items:center}
+.lights-card .toggle{background:rgba(16,42,39,.22)}
+.lights-card .toggle.on{background:#102a27}
+.lights-card.off .toggle{background:rgba(255,255,255,.22)}
+
+/* 6.6 Brightness Slider */
+.bright-card{
+  left:30.2rem;top:54.8rem;width:25.6rem;height:7rem;border-radius:999px;overflow:hidden;
+  cursor:ew-resize;touch-action:none;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;
+}
+.bright-card.disabled{opacity:.45;filter:grayscale(1);pointer-events:none}
+.bright-fill{position:absolute;left:0;top:0;bottom:0;background:var(--grad);border-radius:999px;z-index:0;transition:width .1s}
+.bright-card>*:not(.bright-fill){position:relative;z-index:1;color:#102a27;font-weight:700;font-size:1.45rem}
+.bright-ico{display:flex;align-items:center;gap:.8rem}
+.bright-ico svg{transition:transform .2s}
+
+/* 6.7 Produk Terlaris / Carousel Card */
+.music-card{
+  left:57.8rem;top:43.6rem;width:51.8rem;height:18.2rem;padding:1.6rem 2rem;
+  display:flex;align-items:center;gap:1.8rem;
+}
+.album-art{width:15rem;height:15rem;border-radius:2rem;overflow:hidden;flex-shrink:0;background:rgba(0,0,0,.25);position:relative}
+.album-art img{width:100%;height:100%;object-fit:cover;transition:clip-path .5s var(--ease)}
+.music-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:.6rem}
+.now-chip{display:inline-flex;align-items:center;gap:.7rem;width:fit-content;padding:.4rem 1rem;border-radius:999px;background:rgba(255,255,255,.12);font-size:1.15rem;font-weight:600}
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:1.1rem}
+.eq i{width:2px;background:var(--m2);border-radius:2px;animation:eq .9s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:.25s;height:90%}.eq i:nth-child(3){animation-delay:.5s;height:60%}
+.eq.paused i{animation-play-state:paused}
+@keyframes eq{0%{height:25%}100%{height:100%}}
+.m-meta{display:flex;justify-content:space-between;font-size:1.15rem;color:var(--muted)}
+.m-title{font-size:2.1rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-artist{font-size:1.3rem;color:var(--muted)}
+.m-prog{height:.45rem;border-radius:999px;background:rgba(255,255,255,.15);cursor:pointer;overflow:hidden}
+.m-prog i{display:block;height:100%;background:var(--grad);width:60%;transition:width .35s}
+.m-ctl{display:flex;align-items:center;gap:1rem;margin-top:.2rem}
+.m-btn{width:3.2rem;height:3.2rem;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;transition:background .2s,transform .15s}
+.m-btn:hover{background:rgba(255,255,255,.24);transform:scale(1.06)}
+.m-btn.play{width:3.6rem;height:3.6rem;background:#fff;color:#1b1d19}
+
+/* Toast */
+.toast{
+  position:fixed;left:50%;bottom:2.8rem;z-index:200;transform:translate(-50%,8rem);
+  padding:1rem 1.8rem;border-radius:999px;display:flex;align-items:center;gap:1rem;
+  font-size:1.35rem;font-weight:600;opacity:0;pointer-events:none;
+  transition:transform .6s var(--out),opacity .4s;
+}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.toast-ok{width:2.2rem;height:2.2rem;border-radius:50%;background:var(--grad);color:#102a27;display:grid;place-items:center;font-weight:700}
+
+/* Hidden logout form */
+.hidden-form{display:none}
+
+/* Responsive <=900px */
+@media(max-width:900px){
+  html{font-size:10px;height:auto!important;overflow-x:clip!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+  body{height:auto!important;min-height:100%!important;overflow:visible!important;padding-bottom:calc(9.6rem + env(safe-area-inset-bottom));user-select:auto}
+  .room-media{animation:none!important;transform:scale(1.03)}
+  .glass,.cam-card.expanded{backdrop-filter:blur(6px) saturate(1.1);-webkit-backdrop-filter:blur(6px) saturate(1.1)}
+  #stage{position:relative;inset:auto;height:auto;pointer-events:auto!important;perspective:none;transform:none;transform-style:flat;padding:1.2rem}
+  #uiLayer{position:static;height:auto;transform:none!important;transform-style:flat!important}
+  .tabbar{position:relative;left:auto;top:auto;transform:none!important;width:100%;overflow-x:auto;margin-bottom:1.4rem;justify-content:flex-start}
+  .tab-brand{width:3.4rem;height:3.4rem;margin:0 .4rem 0 .2rem}
+  .rail{position:fixed;left:50%;top:auto;bottom:calc(1.2rem + env(safe-area-inset-bottom));transform:translateX(-50%)!important;width:auto;max-width:calc(100vw - 2.4rem);overflow-x:auto;flex-direction:row;z-index:90}
+  .rail-btn{flex-shrink:0}
+  .rail-tip{display:none}
+  .win{position:relative;left:auto;top:auto;width:100%;height:auto;overflow:visible;border-radius:2.4rem;padding:1.3rem;display:grid;grid-template-columns:1fr 1fr;gap:1.3rem}
+  .card{position:relative!important;left:auto!important;top:auto!important;width:100%!important;height:auto!important}
+  .cam-card{grid-column:1 / -1;aspect-ratio:16/10}
+  .cam-card.expanded{position:fixed!important;inset:1.2rem 1.2rem calc(8.4rem + env(safe-area-inset-bottom))!important;width:auto!important;height:auto!important;aspect-ratio:auto!important;border-radius:2.2rem!important;z-index:120!important}
+  .dial-card{grid-column:1 / -1;min-height:32rem}
+  .dial-wrap{width:21rem;height:21rem;margin:0 auto;touch-action:pan-y}
+  .dial-wrap svg{touch-action:none}
+  .scene-card,.bright-card{min-height:6.4rem}
+  .bright-card{touch-action:pan-y}
+  .vac-card,.lights-card{min-height:20rem}
+  .music-card{grid-column:1 / -1}
+}
+@media(max-width:640px){
+  .cam-card.expanded .orders-panel{inset:5.2rem 1.2rem 1.2rem}
+  .o-table thead{display:none}
+  .o-table,.o-table tbody{display:block;width:100%}
+  .o-table tr{display:grid;grid-template-columns:1fr auto;gap:.55rem .9rem;padding:1.2rem;margin:.8rem;border-radius:1.4rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+  .o-table td{padding:0;border:0}
+  .o-table td:nth-child(1){font-size:1.35rem}
+  .o-table td:nth-child(2){text-align:right;font-size:1.2rem}
+  .o-table td:nth-child(3){grid-column:1 / 2;font-size:1.4rem;font-weight:600}
+  .o-table td:nth-child(4){text-align:right;font-size:1.4rem;color:var(--m1)}
+  .o-table td:nth-child(5){grid-column:1 / -1;margin-top:.3rem}
+  .o-sel{width:100%;min-height:4rem;padding:.7rem 1.2rem;font-size:1.35rem}
+}
+@media(max-width:480px){
+  .scene-card,.bright-card,.vac-card,.lights-card{grid-column:1 / -1}
+}
+</style>
+</head>
+<body class="intro-blur">
+{% include "_gayo_loader.html" %}
+
+<!-- AMBIENT ROOM (#room) -->
+<div id="room" aria-hidden="true">
+  <img class="room-media" id="roomImg" src="/static/img/workshop.webp" alt="">
+  <div id="sun"></div>
+  <div class="vignette"></div>
+  <div id="dim"></div>
+</div>
+
+<!-- SPATIAL STAGE -->
+<div id="stage">
+  <div id="uiLayer">
+
+    <!-- TOP PILL TAB BAR -->
+    <nav class="tabbar glass" id="tabbar" aria-label="Area Kedai Kopi Gayo">
+      <a href="/admin" class="tab-brand" title="Kedai Kopi Gayo">
+        <img src="/static/img/logo-gayo.svg" alt="Kedai Kopi Gayo" width="32" height="32">
+      </a>
+      <div class="tab-ind" id="tabInd"></div>
+      <button type="button" class="tab active" data-room="ringkasan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Ringkasan</span>
+      </button>
+      <button type="button" class="tab" data-room="bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+        <span>Bar Seduh</span>
+      </button>
+      <button type="button" class="tab" data-room="biji">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="12" rx="7" ry="10" transform="rotate(-25 12 12)"/><path d="M9 4c1 4 4 12 6 16"/></svg>
+        <span>Gudang Biji</span>
+      </button>
+      <button type="button" class="tab" data-room="dapur">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 3v7a4 4 0 0 0 4 4v7"/><path d="M8 3v7"/><path d="M16 3v18"/><path d="M16 3c2.5 0 4 2 4 5s-1.5 5-4 5"/></svg>
+        <span>Kudapan</span>
+      </button>
+      <button type="button" class="tab" data-room="alat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16l-6 9v6l-4 2v-8z"/></svg>
+        <span>Alat Seduh</span>
+      </button>
+      <a class="tab-add" href="/admin/produk" title="Kelola &amp; Tambah Produk" aria-label="Kelola Produk">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </a>
+    </nav>
+
+    <!-- LEFT ICON RAIL -->
+    <aside class="rail glass" aria-label="Navigasi Admin">
+      <a href="/admin" class="rail-btn active" aria-label="Dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        <span class="rail-tip">Dashboard</span>
+      </a>
+      <a href="/admin/produk" class="rail-btn" aria-label="Produk">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        <span class="rail-tip">Katalog Produk</span>
+      </a>
+      <a href="/admin/landing" class="rail-btn" aria-label="Landing Page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+        <span class="rail-tip">Konten Landing</span>
+      </a>
+      <a href="/admin/ai-analyst" class="rail-btn" aria-label="AI Analyst">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a6 6 0 0 0-6 6c0 2.5 1.5 4.2 3 5.5V17h6v-2.5c1.5-1.3 3-3 3-5.5a6 6 0 0 0-6-6Z"/><line x1="9" y1="21" x2="15" y2="21"/></svg>
+        <span class="rail-tip">AI Analyst</span>
+      </a>
+      <a href="/admin/log" class="rail-btn" aria-label="Log Agent">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        <span class="rail-tip">Log Agent</span>
+      </a>
+      <a href="/admin/pengaturan" class="rail-btn" aria-label="Pengaturan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.6 1.6 0 0 0-1.82-.33 1.6 1.6 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.6 1.6 0 0 0 .33-1.82 1.6 1.6 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.6 1.6 0 0 0 1.82.33H9a1.6 1.6 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.6 1.6 0 0 0 1 1.51 1.6 1.6 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.6 1.6 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.6 1.6 0 0 0-1.51 1Z"/></svg>
+        <span class="rail-tip">Pengaturan</span>
+      </a>
+      <button type="button" class="rail-btn" onclick="document.getElementById('logoutForm').submit()" aria-label="Keluar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span class="rail-tip">Keluar Admin</span>
+      </button>
+    </aside>
+
+    <!-- FLOATING SPATIAL WINDOW -->
+    <main class="win glass" id="win">
+
+      <!-- 6.1 LIVE KEDAI FEED & DAFTAR PESANAN -->
+      <section class="card cam-card" id="camCard" aria-label="Pantau Kedai &amp; Pesanan">
+        <img class="cam-feed" id="camImg" src="/static/img/hero-coffee.webp" alt="Pantau Kedai Kopi Gayo">
+        <div class="cam-scan"></div>
+        <div class="cam-grad"></div>
+        <div class="cam-wipe" id="camWipe"></div>
+
+        <div class="cam-top">
+          <div>
+            <span class="live-chip"><i class="live-dot"></i><span>Live · {{ total_orders }} Pesanan ({{ target_date }})</span></span>
+            <div class="last-updated" id="lastUpdated">Last updated: --:-- WIB</div>
+          </div>
+          <span class="rec-clock" id="recClock">REC · 00:00:00 WIB</span>
+        </div>
+
+        <div class="cam-foot" id="camFoot">
+          <div>
+            <div class="cam-title" id="camTitle">Kedai Kopi Gayo</div>
+            <div class="cam-sub" id="camSub">Klik kartu ini untuk kelola {{ orders|length }} pesanan masuk</div>
+          </div>
+          <span class="cam-cta" id="camToggleLabel">Kelola Pesanan →</span>
+        </div>
+
+        <!-- Panel Pesanan Lengkap saat Card di-expand -->
+        <div class="orders-panel" id="ordersPanel" onclick="event.stopPropagation()">
+          <div class="orders-toolbar">
+            <form method="GET" action="/admin" style="display:flex;align-items:center;gap:.8rem;">
+              <input type="date" name="date" value="{{ target_date }}" onchange="this.form.submit()">
+              <a href="/admin/export/orders.csv?date={{ target_date }}" class="pill-btn">Export CSV</a>
+            </form>
+            <button type="button" class="pill-btn mint" id="closeOrdersBtn">Tutup Daftar</button>
+          </div>
+          <div class="orders-scroll">
+            <table class="o-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Waktu</th>
+                  <th>Pelanggan</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if not orders %}
+                <tr><td colspan="5" style="text-align:center;padding:3rem;color:var(--muted);">Belum ada pesanan pada tanggal {{ target_date }}.</td></tr>
+                {% endif %}
+                {% for o in orders %}
+                <tr>
+                  <td><strong>#{{ o.id }}</strong></td>
+                  <td style="color:var(--muted);">{{ o.created_at[11:16] }} WIB</td>
+                  <td>{{ o.customer_name }}</td>
+                  <td><strong>Rp {{ "{:,}".format(o.total).replace(',','.') }}</strong></td>
+                  <td>
+                    <select class="o-sel" onchange="updateStatus({{ o.id }}, this.value, this)" data-orig="{{ o.status }}">
+                      <option value="baru"     {% if o.status=='baru'     %}selected{% endif %}>Baru</option>
+                      <option value="diproses" {% if o.status=='diproses' %}selected{% endif %}>Diproses</option>
+                      <option value="selesai"  {% if o.status=='selesai'  %}selected{% endif %}>Selesai</option>
+                      <option value="batal"    {% if o.status=='batal'    %}selected{% endif %}>Batal</option>
+                    </select>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6.2 ROASTER / TARGET DIAL -->
+      <section class="card dial-card" aria-label="Kontrol Mesin Sangrai">
+        <div class="dial-hd">
+          <div>
+            <h2 id="dialTitle">Roaster · <span id="dialHeadVal">205</span>°C</h2>
+            <span class="dial-status" id="dialStatus"><i></i><span id="dialStatusText">Menyangrai Gayo</span></span>
+          </div>
+          <a href="/admin/pengaturan" class="dial-gear" title="Pengaturan Sistem" aria-label="Pengaturan">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.6 1.6 0 0 0-1.82-.33 1.6 1.6 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.6 1.6 0 0 0 .33-1.82 1.6 1.6 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.6 1.6 0 0 0 1.82.33H9a1.6 1.6 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.6 1.6 0 0 0 1 1.51 1.6 1.6 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.6 1.6 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.6 1.6 0 0 0-1.51 1Z"/></svg>
+          </a>
+        </div>
+
+        <div class="dial-wrap" id="dialWrap">
+          <svg viewBox="0 0 260 260">
+            <defs>
+              <linearGradient id="dialGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e3fbb0"/>
+                <stop offset="50%" stop-color="#8ef0d6"/>
+                <stop offset="100%" stop-color="#3cc4b4"/>
+              </linearGradient>
+            </defs>
+            <g id="dialTicks"></g>
+            <path id="dialTrack" fill="none" stroke="rgba(40,42,38,.48)" stroke-width="22" stroke-linecap="round"/>
+            <path id="dialArcGlow" fill="none" stroke="url(#dialGrad)" stroke-width="28" stroke-linecap="round" opacity=".26"/>
+            <path id="dialArc" fill="none" stroke="url(#dialGrad)" stroke-width="22" stroke-linecap="round"/>
+            <circle id="dialKnob" r="9" fill="#fff"/>
+          </svg>
+          <button type="button" class="dial-center" id="dialPower" aria-label="Toggle Mesin">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+          </button>
+        </div>
+
+        <div class="dial-foot">
+          <div class="dial-big"><span id="dialBigVal">205</span>°</div>
+          <div class="dial-cap" id="dialCap">Suhu sangrai target · Arabika Gayo</div>
+        </div>
+      </section>
+
+      <!-- 6.3 SCENE PILL (Buka Kedai) -->
+      <section class="card scene-card" id="sceneCard" aria-label="Skenario Operasional">
+        <div class="scene-ico" id="sceneIco">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </div>
+        <div class="scene-txt">
+          <strong id="sceneName">Buka Pagi</strong>
+          <small>Skenario Kedai</small>
+        </div>
+        <button type="button" class="scene-play" id="scenePlay" aria-label="Jalankan skenario kedai">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </button>
+      </section>
+
+      <!-- 6.4 STOK KRITIS & AUDIT CARD -->
+      <section class="card vac-card" id="vacCard" aria-label="Stok Kritis">
+        <div class="vac-top">
+          <div class="vac-icons">
+            <div class="vac-ic" id="vacIc">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+            </div>
+            <a href="/admin/produk" class="vac-ic" title="Kelola Stok">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </a>
+          </div>
+          <span class="vac-status" id="vacStatus">{{ low_stock|length }} Kritis</span>
+        </div>
+
+        <div class="vac-list">
+          {% if not low_stock %}
+          <div class="vac-item"><span>Semua stok aman</span><b>✓</b></div>
+          {% else %}
+          {% for ls in low_stock[:2] %}
+          <div class="vac-item"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:15rem;">{{ ls.name }}</span><b>{{ ls.stock }}</b></div>
+          {% endfor %}
+          {% endif %}
+        </div>
+
+        <div class="vac-bar"><i id="vacFill"></i></div>
+
+        <div class="vac-foot">
+          <div>
+            <strong id="vacTitle">Stok Kritis</strong>
+            <small id="vacSub">Audit · {{ low_stock|length }} item &le; 5</small>
+          </div>
+          <button type="button" class="toggle" id="vacToggle" aria-label="Mulai audit stok"></button>
+        </div>
+      </section>
+
+      <!-- 6.5 MINT GRADIENT OMZET & LAMPU KEDAI CARD -->
+      <section class="card lights-card" id="lightsCard" aria-label="Omzet dan Pencahayaan">
+        <div class="lights-top">
+          <div class="bulb-ic">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+          </div>
+          <span style="font-size:1.25rem;font-weight:700;" id="lightsState">{{ total_orders }} Tiket</span>
+        </div>
+        <div>
+          <div class="lights-val">Rp {{ "{:,}".format(total_omzet).replace(',','.') }}</div>
+          <div class="lights-sub" id="lightsSub">Omzet {{ target_date }} · Lampu <span id="lightsPct">78</span>%</div>
+        </div>
+        <div class="lights-foot">
+          <strong style="font-size:1.35rem;" id="lightsLabel">Pencahayaan Bar</strong>
+          <button type="button" class="toggle on" id="lightsToggle" aria-label="Toggle lampu kedai"></button>
+        </div>
+      </section>
+
+      <!-- 6.6 BRIGHTNESS SLIDER -->
+      <section class="card bright-card" id="brightCard" aria-label="Kecerahan Ruangan">
+        <div class="bright-fill" id="brightFill" style="width:78%;"></div>
+        <span class="bright-ico">
+          <svg id="brightSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>
+          <span>Cahaya</span>
+        </span>
+        <span id="brightTxt">78%</span>
+      </section>
+
+      <!-- 6.7 PRODUK TERLARIS / PESANAN PLAYER CARD -->
+      <section class="card music-card" aria-label="Produk Terlaris Hari Ini">
+        <div class="album-art">
+          <img id="topArt" src="/static/img/img_02_b2befc514992.jpg" alt="Produk Terlaris">
+        </div>
+        <div class="music-info">
+          <div class="now-chip">
+            <span class="eq" id="eq"><i></i><i></i><i></i></span>
+            <span>Terlaris · <span id="topBadge">Live SQLite</span></span>
+          </div>
+          <div class="m-meta">
+            <span id="topIdx">1 / {{ top_items|length if top_items else 1 }}</span>
+            <span id="topRev">Rp {{ "{:,}".format(top_items[0].subtotal if top_items else total_omzet).replace(',','.') }}</span>
+          </div>
+          <div class="m-title" id="topTitle">{{ top_items[0].product_name if top_items else 'Kopi Gayo Arabika 250 g' }}</div>
+          <div class="m-artist" id="topSub">{{ top_items[0].total_qty if top_items else 0 }} unit terjual hari ini</div>
+          <div class="m-prog" id="mProg"><i id="mFill"></i></div>
+          <div class="m-ctl">
+            <button type="button" class="m-btn" id="mPrev" aria-label="Sebelumnya">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><rect x="5" y="4" width="2" height="16"/></svg>
+            </button>
+            <button type="button" class="m-btn play" id="mPlay" aria-label="Putar/Jeda">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" id="mPlayIcon"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            </button>
+            <button type="button" class="m-btn" id="mNext" aria-label="Berikutnya">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="17" y="4" width="2" height="16"/></svg>
+            </button>
+            <a href="/admin/ai-analyst" class="pill-btn" style="margin-left:auto;padding:.55rem 1.2rem;">AI Analyst →</a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast glass" id="toast" role="status" aria-live="polite">
+  <span class="toast-ok">✓</span>
+  <span id="toastMsg">Diperbarui</span>
+</div>
+
+<form class="hidden-form" id="logoutForm" action="/admin/logout" method="POST">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+</form>
+
+<script>
+(function(){
+'use strict';
+
+var TOP_ITEMS = [
+  {% if top_items %}
+  {% for t in top_items %}
+  { name: {{ t.product_name | tojson }}, qty: {{ t.total_qty }}, rev: {{ t.subtotal }}, img: {{ (t.image_url or '/static/img/img_02_b2befc514992.jpg') | tojson }} }{% if not loop.last %},{% endif %}
+  {% endfor %}
+  {% else %}
+  { name: "Belum ada transaksi", qty: 0, rev: 0, img: "/static/img/hero-coffee.webp" }
+  {% endif %}
+];
+
+var ROOMS = {
+  ringkasan: { title:"Kedai Kopi Gayo", sub:"Klik kartu ini untuk kelola {{ orders|length }} pesanan masuk", img:"/static/img/hero-coffee.webp", dial:205, min:170, max:235, status:"Menyangrai Gayo", scene:"Buka Pagi", light:"Pencahayaan Bar" },
+  bar:       { title:"Bar Seduh Espresso", sub:"Ekstraksi Gayo Blend & V60 · Klik untuk pesanan", img:"/static/img/img_13_87ad24c27505.jpg", dial:93, min:85, max:98, status:"Suhu Air Presisi", scene:"Mode Barista", light:"Lampu Barista" },
+  biji:      { title:"Gudang Biji Aceh Tengah", sub:"Kopi Gayo Arabika, Peaberry, Honey, Natural", img:"/static/img/img_02_b2befc514992.jpg", dial:208, min:170, max:235, status:"Roasting Medium", scene:"Sangrai Batch", light:"Lampu Roastery" },
+  dapur:     { title:"Dapur & Kudapan Aceh", sub:"Kue Timphan, Pisang Keju, Mie Aceh", img:"/static/img/img_31_08f4b4f75d7e.jpg", dial:180, min:100, max:240, status:"Siap Saji", scene:"Sarapan Aceh", light:"Lampu Dapur" },
+  alat:      { title:"Area Alat Seduh V60", sub:"Dripper Keramik, Tumbler & Kertas Filter", img:"/static/img/img_30_7ca0e458bcbd.jpg", dial:92, min:80, max:100, status:"Kalibrasi Alat", scene:"Seduh Manual", light:"Lampu Etalase" }
+};
+
+var toastEl=document.getElementById('toast'), toastMsg=document.getElementById('toastMsg'), toastTid=0;
+function showToast(msg){
+  clearTimeout(toastTid);
+  toastMsg.textContent=msg;
+  toastEl.classList.add('on');
+  toastTid=setTimeout(function(){toastEl.classList.remove('on');},2400);
+}
+
+// ── Clock ──
+var recClock=document.getElementById('recClock');
+function tickClock(){
+  var now=new Date();
+  recClock.textContent='REC · '+now.toLocaleTimeString('id-ID',{hour12:false})+' WIB';
+}
+tickClock(); setInterval(tickClock,1000);
+
+// ── Mouse 3D Parallax (demand-driven, sleeps when idle) ──
+var roomEl=document.getElementById('room'), uiLayer=document.getElementById('uiLayer');
+var tx=0, ty=0, sx=0, sy=0, camExpanded=false, pRaf=0;
+function kickParallax(){
+  if(!pRaf && innerWidth>900) pRaf=requestAnimationFrame(parallaxLoop);
+}
+document.addEventListener('pointermove',function(e){
+  if(innerWidth<=900||camExpanded) return;
+  tx=(e.clientX/innerWidth - 0.5)*2;
+  ty=(e.clientY/innerHeight - 0.5)*2;
+  kickParallax();
+});
+function parallaxLoop(){
+  pRaf=0;
+  sx+=(tx-sx)*0.08; sy+=(ty-sy)*0.08;
+  if(innerWidth>900 && !document.body.classList.contains('intro-blur')){
+    if(camExpanded){ sx=0; sy=0; tx=0; ty=0; }
+    uiLayer.style.transform='rotateY('+(sx*4)+'deg) rotateX('+(-sy*3)+'deg) translate3d('+(-sx*14)+'px,'+(-sy*10)+'px,0)';
+  }
+  if(Math.abs(tx-sx)>0.002 || Math.abs(ty-sy)>0.002){
+    pRaf=requestAnimationFrame(parallaxLoop);
+  }
+}
+
+// ── Tab Bar Indicator & Room Switch ──
+var tabInd=document.getElementById('tabInd'), tabs=document.querySelectorAll('.tab');
+function moveInd(btn){
+  tabInd.style.left=btn.offsetLeft+'px';
+  tabInd.style.width=btn.offsetWidth+'px';
+}
+moveInd(document.querySelector('.tab.active'));
+window.addEventListener('resize',function(){ moveInd(document.querySelector('.tab.active')); });
+
+var currentRoom='ringkasan', dialMin=170, dialMax=235, dialVal=205, dialOn=true;
+tabs.forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var rKey=btn.dataset.room;
+    if(rKey===currentRoom) return;
+    currentRoom=rKey;
+    tabs.forEach(function(b){b.classList.remove('active');});
+    btn.classList.add('active');
+    moveInd(btn);
+    var cfg=ROOMS[rKey];
+    var wipe=document.getElementById('camWipe');
+    wipe.classList.add('on');
+    document.querySelectorAll('.card').forEach(function(c){c.classList.add('dip');});
+    setTimeout(function(){
+      document.getElementById('camImg').src=cfg.img;
+      document.getElementById('roomImg').src=cfg.img;
+      document.getElementById('camTitle').textContent=cfg.title;
+      document.getElementById('camSub').textContent=cfg.sub;
+      document.getElementById('sceneName').textContent=cfg.scene;
+      document.getElementById('lightsLabel').textContent=cfg.light;
+      document.getElementById('dialStatusText').textContent=cfg.status;
+      dialMin=cfg.min; dialMax=cfg.max;
+      animateDialTo(cfg.dial);
+      wipe.classList.remove('on');
+      document.querySelectorAll('.card').forEach(function(c){c.classList.remove('dip');});
+      showToast('Area beralih ke '+cfg.title);
+    },320);
+  });
+});
+
+// ── Live Camera / Orders Expand ──
+var camCard=document.getElementById('camCard'), closeOrdersBtn=document.getElementById('closeOrdersBtn');
+camCard.addEventListener('click',function(){
+  if(camExpanded) return;
+  camExpanded=true; camCard.classList.add('expanded');
+});
+closeOrdersBtn.addEventListener('click',function(e){
+  e.stopPropagation();
+  camExpanded=false; camCard.classList.remove('expanded');
+});
+
+window.updateStatus=async function(id,val,sel){
+  var orig=sel.dataset.orig;
+  try{
+    var fd=new FormData(); fd.append('order_id',id); fd.append('status',val);
+    var r=await fetch('/admin/api/orders/status',{method:'POST',body:fd});
+    if(r.ok){ sel.dataset.orig=val; showToast('Pesanan #'+id+' → '+val); }
+    else { sel.value=orig; showToast('Gagal ubah status'); }
+  }catch(e){ sel.value=orig; showToast('Koneksi gagal'); }
+};
+
+// ── SVG Dial (270° sweep) ──
+var dialTicks=document.getElementById('dialTicks'), dialTrack=document.getElementById('dialTrack');
+var dialArc=document.getElementById('dialArc'), dialArcGlow=document.getElementById('dialArcGlow');
+var dialKnob=document.getElementById('dialKnob'), dialWrap=document.getElementById('dialWrap');
+var dialPower=document.getElementById('dialPower');
+
+function polar(cx,cy,r,deg){
+  var rad=(deg-90)*Math.PI/180;
+  return [cx+r*Math.cos(rad), cy+r*Math.sin(rad)];
+}
+function arcPath(cx,cy,r,a1,a2){
+  var p1=polar(cx,cy,r,a1), p2=polar(cx,cy,r,a2);
+  var large=(a2-a1)>180?1:0;
+  return 'M'+p1[0].toFixed(2)+','+p1[1].toFixed(2)+' A'+r+','+r+' 0 '+large+',1 '+p2[0].toFixed(2)+','+p2[1].toFixed(2);
+}
+dialTrack.setAttribute('d',arcPath(130,130,104,-135,135));
+
+var tickEls=[];
+for(var ti=0;ti<31;ti++){
+  var ang=-135+(270/30)*ti;
+  var rIn=ti%5===0?78:83, rOut=90;
+  var pA=polar(130,130,rIn,ang), pB=polar(130,130,rOut,ang);
+  var ln=document.createElementNS('http://www.w3.org/2000/svg','line');
+  ln.setAttribute('x1',pA[0]); ln.setAttribute('y1',pA[1]);
+  ln.setAttribute('x2',pB[0]); ln.setAttribute('y2',pB[1]);
+  ln.setAttribute('stroke','rgba(255,255,255,.25)');
+  ln.setAttribute('stroke-width',ti%5===0?'2.2':'1.4');
+  ln.setAttribute('stroke-linecap','round');
+  dialTicks.appendChild(ln);
+  tickEls.push({ln:ln, frac:ti/30});
+}
+
+function renderDial(val){
+  dialVal=Math.max(dialMin,Math.min(dialMax,val));
+  var frac=(dialVal-dialMin)/(dialMax-dialMin);
+  var endAng=-135+270*frac;
+  var d=frac<=0.01?'':arcPath(130,130,104,-135,endAng);
+  dialArc.setAttribute('d',d); dialArcGlow.setAttribute('d',d);
+  var kp=polar(130,130,104,endAng);
+  dialKnob.setAttribute('cx',kp[0]); dialKnob.setAttribute('cy',kp[1]);
+  var shown=Math.round(dialVal);
+  document.getElementById('dialHeadVal').textContent=shown;
+  document.getElementById('dialBigVal').textContent=shown;
+  tickEls.forEach(function(t){
+    t.ln.setAttribute('stroke',(dialOn&&t.frac<=frac)?'#ffffff':'rgba(255,255,255,.22)');
+  });
+  dialArc.style.opacity=dialOn?'1':'0.2';
+  dialArcGlow.style.opacity=dialOn?'0.65':'0';
+  dialKnob.style.opacity=dialOn?'1':'0.35';
+}
+function animateDialTo(target){
+  var start=dialVal, t0=performance.now();
+  function step(now){
+    var p=Math.min(1,(now-t0)/700), e=1-Math.pow(1-p,3);
+    renderDial(start+(target-start)*e);
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+var dialDragging=false;
+function setDialFromPointer(e){
+  var r=dialWrap.getBoundingClientRect();
+  var dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
+  var deg=Math.atan2(dy,dx)*180/Math.PI+90;
+  if(deg>180) deg-=360;
+  deg=Math.max(-135,Math.min(135,deg));
+  renderDial(dialMin+((deg+135)/270)*(dialMax-dialMin));
+}
+dialWrap.addEventListener('pointerdown',function(e){
+  if(e.target.closest('#dialPower')) return;
+  dialDragging=true; dialWrap.setPointerCapture(e.pointerId); setDialFromPointer(e);
+});
+dialWrap.addEventListener('pointermove',function(e){ if(dialDragging) setDialFromPointer(e); });
+dialWrap.addEventListener('pointerup',function(){
+  if(!dialDragging) return;
+  dialDragging=false;
+  showToast('Target diatur ke '+Math.round(dialVal)+'°C');
+});
+dialPower.addEventListener('click',function(){
+  dialOn=!dialOn;
+  dialPower.classList.toggle('off',!dialOn);
+  renderDial(dialVal);
+  showToast(dialOn?'Mesin aktif':'Mesin siaga');
+});
+
+// ── Brightness & Lights ──
+var brightness=78, lightsOn=true;
+var dimEl=document.getElementById('dim'), sunEl=document.getElementById('sun');
+var brightCard=document.getElementById('brightCard'), brightFill=document.getElementById('brightFill');
+var brightTxt=document.getElementById('brightTxt'), brightSun=document.getElementById('brightSun');
+var lightsCard=document.getElementById('lightsCard'), lightsToggle=document.getElementById('lightsToggle');
+
+function applyBrightness(val){
+  brightness=Math.max(1,Math.min(100,Math.round(val)));
+  brightFill.style.width=Math.max(18,brightness)+'%';
+  brightTxt.textContent=brightness+'%';
+  document.getElementById('lightsPct').textContent=brightness;
+  dimEl.style.opacity=lightsOn?String((100-brightness)/100*0.42):'0.55';
+  sunEl.style.opacity=lightsOn?String(brightness/100):'0.08';
+}
+var bDrag=false;
+function setBrightFromPointer(e){
+  var r=brightCard.getBoundingClientRect();
+  applyBrightness(((e.clientX-r.left)/r.width)*100);
+  brightSun.style.transform='rotate('+(brightness*3.6)+'deg)';
+}
+brightCard.addEventListener('pointerdown',function(e){ bDrag=true; brightCard.setPointerCapture(e.pointerId); setBrightFromPointer(e); });
+brightCard.addEventListener('pointermove',function(e){ if(bDrag) setBrightFromPointer(e); });
+brightCard.addEventListener('pointerup',function(){ if(bDrag){ bDrag=false; showToast('Cahaya ruangan '+brightness+'%'); } });
+
+lightsToggle.addEventListener('click',function(){
+  lightsOn=!lightsOn;
+  lightsToggle.classList.toggle('on',lightsOn);
+  lightsCard.classList.toggle('off',!lightsOn);
+  brightCard.classList.toggle('disabled',!lightsOn);
+  applyBrightness(brightness);
+  showToast(lightsOn?'Lampu kedai menyala':'Lampu kedai redup');
+});
+
+// ── Scene Pill ──
+document.getElementById('scenePlay').addEventListener('click',function(e){
+  var sc=document.getElementById('sceneCard');
+  var rip=document.createElement('span'); rip.className='ripple';
+  var r=sc.getBoundingClientRect();
+  rip.style.width=rip.style.height='6rem';
+  rip.style.left=(e.clientX-r.left-30)+'px'; rip.style.top=(e.clientY-r.top-30)+'px';
+  sc.appendChild(rip); setTimeout(function(){rip.remove();},700);
+  var ico=document.getElementById('sceneIco'); ico.classList.add('spin'); setTimeout(function(){ico.classList.remove('spin');},2400);
+  if(!lightsOn) lightsToggle.click();
+  applyBrightness(86);
+  animateDialTo(205);
+  showToast('Skenario Kedai aktif · 86% cahaya, 205°C');
+});
+
+// ── Audit Stok Card (6.4) ──
+var vacToggle=document.getElementById('vacToggle'), vacFill=document.getElementById('vacFill'), vacIc=document.getElementById('vacIc');
+var vacRunning=false, vacPct=0, vacTimer=0;
+vacToggle.addEventListener('click',function(){
+  vacRunning=!vacRunning;
+  vacToggle.classList.toggle('on',vacRunning);
+  vacIc.classList.toggle('spin',vacRunning);
+  clearInterval(vacTimer);
+  if(vacRunning){
+    vacPct=0;
+    vacTimer=setInterval(function(){
+      vacPct=Math.min(100,vacPct+10);
+      vacFill.style.width=vacPct+'%';
+      document.getElementById('vacStatus').textContent='Audit '+vacPct+'%';
+      if(vacPct>=100){
+        clearInterval(vacTimer); vacRunning=false;
+        vacToggle.classList.remove('on'); vacIc.classList.remove('spin');
+        document.getElementById('vacStatus').textContent='{{ low_stock|length }} Kritis';
+        showToast('Audit stok selesai · {{ low_stock|length }} produk perlu restok');
+      }
+    },180);
+  } else {
+    vacFill.style.width='0%';
+    document.getElementById('vacStatus').textContent='{{ low_stock|length }} Kritis';
+  }
+});
+
+// ── Top Products Carousel (6.7) ──
+var topIdx=0, playing=true;
+function showTop(i){
+  topIdx=(i+TOP_ITEMS.length)%TOP_ITEMS.length;
+  var it=TOP_ITEMS[topIdx];
+  var art=document.getElementById('topArt');
+  if(art && it.img){
+    art.style.clipPath='inset(0 100% 0 0)';
+    setTimeout(function(){ art.src=it.img; art.style.clipPath='inset(0 0 0 0)'; },120);
+  }
+  document.getElementById('topIdx').textContent=(topIdx+1)+' / '+TOP_ITEMS.length;
+  document.getElementById('topRev').textContent='Rp '+Number(it.rev||0).toLocaleString('id-ID');
+  document.getElementById('topTitle').textContent=it.name;
+  document.getElementById('topSub').textContent=it.qty+' unit terjual hari ini';
+  var maxQty=Math.max(1,TOP_ITEMS[0].qty||1);
+  document.getElementById('mFill').style.width=Math.max(15,Math.round((it.qty/maxQty)*100))+'%';
+}
+showTop(0);
+document.getElementById('mPrev').addEventListener('click',function(){showTop(topIdx-1);});
+document.getElementById('mNext').addEventListener('click',function(){showTop(topIdx+1);});
+document.getElementById('mPlay').addEventListener('click',function(){
+  playing=!playing;
+  document.getElementById('eq').classList.toggle('paused',!playing);
+});
+setInterval(function(){ if(playing&&TOP_ITEMS.length>1) showTop(topIdx+1); },4500);
+
+// ── Intro Sequence ──
+setTimeout(function(){
+  document.body.classList.remove('intro-blur');
+  applyBrightness(78);
+  renderDial(170);
+  setTimeout(function(){ animateDialTo(205); },220);
+},80);
+
+// ══════════════════════════════════════════════════════
+// AUTO-REFRESH ORDERS (Task 2)
+// ══════════════════════════════════════════════════════
+
+var REFRESH_INTERVAL = 10000; // 10 detik
+var autoRefreshPaused = false;
+var autoRefreshIntervalId = null;
+
+async function refreshOrders() {
+  if (autoRefreshPaused) {
+    return;
+  }
+  
+  try {
+    var dateInput = document.querySelector('input[name="date"]');
+    if (!dateInput) return;
+    
+    var targetDate = dateInput.value;
+    var response = await fetch('/api/orders/live?date=' + targetDate);
+    var json = await response.json();
+    
+    if (json.success && json.data) {
+      updateOrdersTable(json.data.orders);
+      updateLiveBadges(json.data);
+    } else {
+      console.warn('Auto-refresh failed:', json.error || 'Unknown error');
+    }
+  } catch (error) {
+    console.error('Auto-refresh error:', error);
+  }
+}
+
+function updateOrdersTable(orders) {
+  var tbody = document.querySelector('.o-table tbody');
+  if (!tbody) return;
+  
+  var scrollContainer = document.querySelector('.orders-scroll');
+  if (!scrollContainer) return;
+  
+  // Save scroll position
+  var savedScrollTop = scrollContainer.scrollTop;
+  
+  // Get existing order IDs
+  var existingRows = Array.from(tbody.querySelectorAll('tr'));
+  var existingIds = existingRows
+    .map(function(tr) { 
+      var strongEl = tr.querySelector('td:first-child strong');
+      if (!strongEl) return null;
+      var text = strongEl.textContent;
+      var match = text.match(/#(\d+)/);
+      return match ? match[1] : null;
+    })
+    .filter(function(id) { return id !== null; });
+  
+  // Clear tbody
+  tbody.innerHTML = '';
+  
+  // No orders case
+  if (!orders || orders.length === 0) {
+    var emptyRow = document.createElement('tr');
+    emptyRow.innerHTML = '<td colspan="5" style="text-align:center;padding:3rem;color:var(--muted);">Belum ada pesanan pada tanggal ' + (document.querySelector('input[name="date"]').value) + '.</td>';
+    tbody.appendChild(emptyRow);
+  } else {
+    // Rebuild table rows
+    orders.forEach(function(order) {
+      var row = createOrderRow(order);
+      
+      // Add fade-in animation for new orders
+      var orderId = String(order.id);
+      if (existingIds.indexOf(orderId) === -1) {
+        row.classList.add('fade-in-row');
+      }
+      
+      tbody.appendChild(row);
+    });
+  }
+  
+  // Restore scroll position
+  scrollContainer.scrollTop = savedScrollTop;
+}
+
+function createOrderRow(order) {
+  var row = document.createElement('tr');
+  row.dataset.orderId = order.id;
+  
+  // Format waktu (HH:MM WIB)
+  var timeStr = order.created_at ? order.created_at.substring(11, 16) + ' WIB' : '--:--';
+  
+  // Format total (Rp X.XXX)
+  var totalStr = 'Rp ' + Number(order.total || 0).toLocaleString('id-ID').replace(/,/g, '.');
+  
+  row.innerHTML = 
+    '<td><strong>#' + order.id + '</strong></td>' +
+    '<td style="color:var(--muted);">' + timeStr + '</td>' +
+    '<td>' + (order.customer_name || '') + '</td>' +
+    '<td><strong>' + totalStr + '</strong></td>' +
+    '<td>' +
+      '<select class="o-sel" onchange="updateStatus(' + order.id + ', this.value, this)" data-orig="' + (order.status || 'baru') + '">' +
+        '<option value="baru"' + (order.status === 'baru' ? ' selected' : '') + '>Baru</option>' +
+        '<option value="diproses"' + (order.status === 'diproses' ? ' selected' : '') + '>Diproses</option>' +
+        '<option value="selesai"' + (order.status === 'selesai' ? ' selected' : '') + '>Selesai</option>' +
+        '<option value="batal"' + (order.status === 'batal' ? ' selected' : '') + '>Batal</option>' +
+      '</select>' +
+    '</td>';
+  
+  return row;
+}
+
+function updateLiveBadges(data) {
+  // Update badge "Live · X Pesanan"
+  var liveLabel = document.querySelector('.live-chip span:last-child');
+  if (liveLabel) {
+    var dateInput = document.querySelector('input[name="date"]');
+    var targetDate = dateInput ? dateInput.value : '';
+    liveLabel.textContent = 'Live · ' + (data.total_orders || 0) + ' Pesanan (' + targetDate + ')';
+  }
+  
+  // Update "Last updated" timestamp
+  var lastUpdatedEl = document.getElementById('lastUpdated');
+  if (lastUpdatedEl) {
+    var now = new Date();
+    var timeStr = now.toLocaleTimeString('id-ID', { 
+      hour: '2-digit', 
+      minute: '2-digit',
+      hour12: false 
+    });
+    lastUpdatedEl.textContent = 'Last updated: ' + timeStr + ' WIB';
+  }
+  
+  // Update cam footer subtitle
+  var camSub = document.getElementById('camSub');
+  if (camSub && !camExpanded) {
+    camSub.textContent = 'Klik kartu ini untuk kelola ' + (data.total_orders || 0) + ' pesanan masuk';
+  }
+}
+
+// Smart pause: detect dropdown interaction
+function setupSmartPause() {
+  // Use event delegation for dynamic dropdown elements
+  document.addEventListener('focus', function(e) {
+    if (e.target.classList.contains('o-sel')) {
+      autoRefreshPaused = true;
+    }
+  }, true);
+  
+  document.addEventListener('blur', function(e) {
+    if (e.target.classList.contains('o-sel')) {
+      // Resume after 3 seconds
+      setTimeout(function() {
+        autoRefreshPaused = false;
+      }, 3000);
+    }
+  }, true);
+}
+
+// Page Visibility API: pause when tab inactive
+function setupVisibilityControl() {
+  if (typeof document.hidden !== 'undefined') {
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden) {
+        stopAutoRefresh();
+      } else {
+        startAutoRefresh();
+        refreshOrders(); // Immediate refresh when tab becomes active
+      }
+    });
+  }
+}
+
+function startAutoRefresh() {
+  if (autoRefreshIntervalId) return; // Already running
+  autoRefreshIntervalId = setInterval(refreshOrders, REFRESH_INTERVAL);
+}
+
+function stopAutoRefresh() {
+  if (autoRefreshIntervalId) {
+    clearInterval(autoRefreshIntervalId);
+    autoRefreshIntervalId = null;
+  }
+}
+
+// Initialize auto-refresh
+setupSmartPause();
+setupVisibilityControl();
+startAutoRefresh();
+
+// Set initial timestamp on page load
+(function setInitialTimestamp() {
+  var lastUpdatedEl = document.getElementById('lastUpdated');
+  if (lastUpdatedEl) {
+    var now = new Date();
+    var timeStr = now.toLocaleTimeString('id-ID', { 
+      hour: '2-digit', 
+      minute: '2-digit',
+      hour12: false 
+    });
+    lastUpdatedEl.textContent = 'Last updated: ' + timeStr + ' WIB';
+  }
+})();
+
+})();
+</script>
+
+<!-- Add fade-in animation CSS for new orders -->
+<style>
+@keyframes fadeInRow {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.fade-in-row {
+  animation: fadeInRow 0.4s ease-in-out;
+}
+</style>
+
+</body>
+</html>

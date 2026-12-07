@@ -1,0 +1,431 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Chat Pemesanan AI — Kedai Kopi Gayo{% endblock %}
+
+{% block head %}
+<style>
+  body { background: var(--paper, #efe7d8); color: #111827; }
+  .chat-page-wrap {
+    --cw-accent: #92400E;
+    --cw-on-accent: #ffffff;
+    --cw-bg: #FFFDF8;
+    --cw-bot: #FEF3C7;
+    --cw-text: #111827;
+    --cw-muted: #4B5563;
+    --cw-border: rgba(17,24,39,.09);
+    --cw-radius: 22px;
+    --cw-bubble: 18px;
+    font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, sans-serif;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 88px 20px 44px;
+  }
+  .chat-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .chat-grid { grid-template-columns: 1fr; }
+  }
+  .cw-card {
+    background: var(--cw-bg);
+    color: var(--cw-text);
+    border: 1px solid var(--cw-border);
+    border-radius: var(--cw-radius);
+    overflow: hidden;
+    box-shadow: 0 24px 60px -18px rgba(0,0,0,.18);
+  }
+  .cw-main {
+    display: flex;
+    flex-direction: column;
+    height: min(680px, calc(100vh - 130px));
+    min-height: 480px;
+  }
+  .cw-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    background: linear-gradient(135deg, #92400E, #92400Ecc);
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+  .cw-av {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 16px;
+    background: rgba(255,255,255,.22);
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+  .cw-head h1 {
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+    margin: 0;
+  }
+  .cw-head small {
+    display: block;
+    font-size: 12px;
+    opacity: .88;
+  }
+  .cw-head-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .cw-sesi {
+    background: rgba(255,255,255,.16);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .cw-reset-btn {
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 10px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background .15s;
+  }
+  .cw-reset-btn:hover { background: rgba(255,255,255,.16); }
+
+  .cw-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cw-row { display: flex; flex-direction: column; gap: 3px; }
+  .cw-row--me { align-items: flex-end; }
+  .cw-row--bot { align-items: flex-start; }
+  .cw-msg {
+    max-width: 82%;
+    padding: 10px 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .cw-msg--bot {
+    background: var(--cw-bot);
+    color: var(--cw-text);
+    border-radius: var(--cw-bubble) var(--cw-bubble) var(--cw-bubble) 4px;
+  }
+  .cw-msg--me {
+    background: var(--cw-accent);
+    color: var(--cw-on-accent);
+    border-radius: var(--cw-bubble) var(--cw-bubble) 4px var(--cw-bubble);
+  }
+  .cw-meta {
+    font-size: 11px;
+    color: var(--cw-muted);
+    padding: 0 4px;
+  }
+  .cw-tool-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(146,64,14,.08);
+    border: 1px solid rgba(146,64,14,.16);
+    color: #92400E;
+    font-family: var(--f-mono, monospace);
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+  .cw-tool-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #16a34a;
+  }
+
+  .cw-quick {
+    padding: 10px 14px;
+    border-top: 1px solid var(--cw-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    background: #FAF6EC;
+  }
+  .cw-quick-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--cw-muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-right: 4px;
+  }
+  .cw-chip-btn {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid rgba(146,64,14,.22);
+    color: #92400E;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background .15s, color .15s;
+  }
+  .cw-chip-btn:hover { background: #92400E; color: #fff; }
+
+  .cw-form-wrap {
+    border-top: 1px solid var(--cw-border);
+    padding: 10px 12px 8px;
+    background: var(--cw-bg);
+  }
+  .cw-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .cw-form input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid rgba(17,24,39,.1);
+    border-radius: 14px;
+    outline: 0;
+    background: #fff;
+    color: var(--cw-text);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+  .cw-form input:focus { border-color: var(--cw-accent); }
+  .cw-form input::placeholder { color: var(--cw-muted); opacity: .75; }
+  .cw-form button {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--cw-accent);
+    color: var(--cw-on-accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .cw-form button:disabled { opacity: .5; cursor: not-allowed; }
+  .cw-status-bar {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--cw-muted);
+    margin-top: 6px;
+    padding: 0 4px;
+  }
+  .hidden { display: none !important; }
+
+  /* Side Column Cards */
+  .side-col { display: flex; flex-direction: column; gap: 16px; }
+  .side-card { padding: 18px; }
+  .side-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--cw-border);
+  }
+  .side-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #92400E;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .side-item {
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: #FAF6EC;
+    border: 1px solid var(--cw-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .side-item:last-child { margin-bottom: 0; }
+  .side-btn-ok {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #15803d;
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .side-btn-no {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(185,28,28,.35);
+    color: #b91c1c;
+    background: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="chat-page-wrap" data-tone="light">
+  <div class="chat-grid">
+
+    <!-- Kolom Chat Utama -->
+    <div class="cw-card cw-main">
+      <div class="cw-head">
+        <span class="cw-av" aria-hidden="true">G</span>
+        <div>
+          <h1>Asisten AI Kedai Kopi Gayo</h1>
+          <small>Online &bull; Cek stok, menu &amp; pesan langsung</small>
+        </div>
+        <div class="cw-head-right">
+          <div class="cw-sesi">Sesi: <strong id="session-count">0</strong>/<span id="max-session">60</span></div>
+          <button type="button" onclick="resetChat()" class="cw-reset-btn">
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="messages-container" class="cw-list" role="log" aria-live="polite">
+        <div class="cw-row cw-row--bot">
+          <div class="cw-msg cw-msg--bot">Halo! Saya asisten Kedai Kopi Gayo. 
+
+Saya bisa membantu:
+• Menjawab pertanyaan tentang Kopi Gayo (asal, proses, cara seduh)
+• Cek stok & harga produk real-time
+• Mencatat pesanan Anda langsung ke sistem
+
+Silakan tanya atau pilih dari saran di bawah! 👇</div>
+          <div class="cw-meta">Asisten &bull; Baru saja</div>
+        </div>
+      </div>
+
+      <div class="cw-quick">
+        <span class="cw-quick-label">Pertanyaan Populer:</span>
+        <button type="button" onclick="sendQuickReply('Apa itu kopi Gayo?')" class="cw-chip-btn">Apa itu Kopi Gayo?</button>
+        <button type="button" onclick="sendQuickReply('Beda proses natural dan washed apa?')" class="cw-chip-btn">Proses Natural vs Washed</button>
+        <button type="button" onclick="sendQuickReply('Cara seduh V60 yang benar?')" class="cw-chip-btn">Cara Seduh V60</button>
+        <button type="button" onclick="sendQuickReply('Rekomendasi kopi untuk pemula')" class="cw-chip-btn">Rekomendasi Pemula</button>
+        <button type="button" onclick="sendQuickReply('Lihat menu biji kopi')" class="cw-chip-btn">Menu Biji Kopi</button>
+        <button type="button" onclick="sendQuickReply('Pesan 2 Arabika atas nama Budi')" class="cw-chip-btn">Pesan Arabika</button>
+      </div>
+
+      <div class="cw-form-wrap">
+        <form id="chat-form" onsubmit="handleSend(event)" class="cw-form">
+          <input type="text" id="chat-input" maxlength="500" value="{{ prefill }}" autocomplete="off"
+                 placeholder="Ketik pesan atau pesanan Anda di sini...">
+          <button type="submit" id="btn-send" aria-label="Kirim">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5L13 8l-4.5 4.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+        <div class="cw-status-bar">
+          <span id="typing-indicator" class="hidden">Asisten sedang memeriksa database &amp; memproses...</span>
+          <span style="margin-left:auto;"><span id="char-count">0</span> / 500</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kolom Kanan: Tiket Pesanan, Inventaris & Status -->
+    <div class="side-col">
+
+      <div id="ticket-card" class="cw-card side-card">
+        <div class="side-hd">
+          <div class="side-title">Tiket Pesanan Aktif</div>
+          <span id="ticket-status-badge" style="font-size:10px;text-transform:uppercase;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(17,24,39,.08);color:#4B5563;">Belum Ada</span>
+        </div>
+
+        <div id="ticket-empty" style="text-align:center;padding:18px 8px;font-size:13px;color:#4B5563;">
+          <p>Belum ada draft pesanan aktif.</p>
+          <p style="font-size:12px;opacity:.75;margin-top:4px;">Pesan lewat chat untuk membuat tiket konfirmasi.</p>
+        </div>
+
+        <div id="ticket-details" style="display:none;flex-direction:column;gap:12px;">
+          <div>
+            <div style="font-size:11px;text-transform:uppercase;color:#4B5563;">Nama Pemesan</div>
+            <div id="ticket-customer" style="font-size:18px;font-weight:700;margin-top:2px;">-</div>
+          </div>
+          <div>
+            <div style="font-size:11px;text-transform:uppercase;color:#4B5563;margin-bottom:6px;">Rincian Item</div>
+            <div id="ticket-items" style="background:#FAF6EC;padding:10px 12px;border-radius:12px;border:1px solid rgba(17,24,39,.08);"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid rgba(17,24,39,.08);padding-top:10px;">
+            <span style="font-size:12px;font-weight:700;color:#4B5563;text-transform:uppercase;">Total Tagihan</span>
+            <span id="ticket-total" style="font-size:20px;font-weight:700;color:#92400E;">Rp 0</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" onclick="confirmOrder()" class="side-btn-ok">Ya, Konfirmasi</button>
+            <button type="button" onclick="cancelOrder()" class="side-btn-no">Batal / Ubah</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cw-card side-card">
+        <div class="side-hd">
+          <div class="side-title">Inventaris Terkini</div>
+          <span style="font-size:11px;color:#4B5563;">Stok &le; 5</span>
+        </div>
+        <div id="low-stock-list">
+          {% for sp in sample_products %}
+          <div class="side-item">
+            <div>
+              <div style="font-weight:700;font-size:13px;">{{ sp.name }}</div>
+              <div style="font-size:11px;color:#4B5563;">Rp {{ "{:,}".format(sp.price).replace(',', '.') }}</div>
+            </div>
+            <span style="padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#FEF3C7;color:#92400E;">
+              Stok: {{ sp.stock }}
+            </span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="cw-card side-card">
+        <div class="side-hd">
+          <div class="side-title">Status Pesananku</div>
+          <span style="font-size:11px;font-weight:700;color:#15803d;">● Live</span>
+        </div>
+        <div id="order-status-list">
+          <p style="font-size:12px;color:#4B5563;">Belum ada pesanan di sesi ini.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/chat.js" defer></script>
+{% endblock %}

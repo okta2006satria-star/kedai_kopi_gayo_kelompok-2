@@ -1,0 +1,52 @@
+{% extends "base_admin.html" %}
+
+{% block title %}Masuk Panel Pemilik — Kedai Kopi Gayo{% endblock %}
+{% block breadcrumb %}Masuk Autentikasi{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto my-12 bg-[#12100D] border border-[rgba(188,163,127,0.25)] p-8 shadow-2xl">
+  <div class="text-center space-y-2 mb-8">
+    <img src="/static/img/logo-gayo.svg" alt="Kedai Kopi Gayo" width="52" height="52" class="mx-auto rounded-2xl shadow-lg border border-white/20">
+    <h1 class="font-serif text-2xl font-bold text-on-surface">Masuk Panel Pemilik</h1>
+    <p class="text-xs text-tertiary">Akses kelola produk, transaksi, dan kontrol sistem kedai.</p>
+  </div>
+
+  {% if locked %}
+  <div class="p-4 mb-6 bg-error-container/30 border border-error text-error text-xs flex items-center gap-2">
+    <span class="material-symbols-outlined text-base">lock_clock</span>
+    <span>Sistem terkunci karena 5x salah sandi. Tunggu {{ remaining }} detik.</span>
+  </div>
+  {% elif error %}
+  <div class="p-4 mb-6 bg-error-container/30 border border-error text-error text-xs flex items-center gap-2">
+    <span class="material-symbols-outlined text-base">error</span>
+    <span>{{ error }}</span>
+  </div>
+  {% endif %}
+
+  <form action="/admin/login" method="POST" class="space-y-5">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    
+    <div>
+      <label class="block text-[11px] uppercase tracking-wider text-tertiary mb-2">Kata Sandi Pemilik (Owner)</label>
+      <div class="relative">
+        <input type="password" name="password" required autocomplete="current-password" placeholder="Masukkan sandi pemilik..."
+               class="w-full bg-[#0A0806] border border-[rgba(188,163,127,0.3)] px-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:outline-none">
+        <span class="material-symbols-outlined absolute right-3 top-2.5 text-tertiary text-sm">key</span>
+      </div>
+      <div class="text-[10px] text-tertiary/70 mt-1.5">Default lokal: <code>kedaigayoadmin2026</code></div>
+    </div>
+
+    <button type="submit" {% if locked %}disabled{% endif %} class="w-full py-3 bg-primary text-on-primary font-semibold text-xs uppercase tracking-widest hover:bg-secondary transition-colors flex items-center justify-center gap-2 {% if locked %}opacity-50 cursor-not-allowed{% endif %}">
+      <span class="material-symbols-outlined text-sm">login</span>
+      <span>Masuk ke Dashboard</span>
+    </button>
+  </form>
+
+  <div class="mt-8 pt-6 border-t border-[rgba(188,163,127,0.1)] text-center">
+    <a href="/" class="text-xs text-primary hover:text-secondary flex items-center justify-center gap-1">
+      <span class="material-symbols-outlined text-sm">arrow_back</span>
+      <span>Kembali ke Beranda Publik</span>
+    </a>
+  </div>
+</div>
+{% endblock %}

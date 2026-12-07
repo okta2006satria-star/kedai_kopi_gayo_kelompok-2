@@ -1,0 +1,387 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "Endpoint /api/orders/live accessible via GET": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542667047
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542688603
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542928768
+      }
+    ],
+    "Return JSON format sesuai spec": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542667138
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542945253
+      }
+    ],
+    "Include timestamp ISO-8601": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542667222
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542945835
+      }
+    ],
+    "Protected dengan auth (admin only)": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542667285
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542946440
+      }
+    ],
+    "Handle error gracefully": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542667347
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542946675
+      }
+    ],
+    "Auto-refresh berjalan setiap 10 detik": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542667390
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542955740
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796544473455
+      }
+    ],
+    "Table rows terupdate tanpa full page reload": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542667433
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796544474086
+      }
+    ],
+    "Scroll position preserved": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542667480
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796544474383
+      }
+    ],
+    "Dropdown tidak close saat DOM update": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542667525
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796544474984
+      }
+    ],
+    "No layout shift (CLS = 0)": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542667572
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542671658
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796544483953
+      }
+    ],
+    "Badge \"Live · X Pesanan\" terupdate": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542667620
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796544491751
+      }
+    ],
+    "New order row muncul dengan fade-in smooth": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542667666
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796544492395
+      }
+    ],
+    "Animation duration 0.4s": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542667709
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796544493008
+      }
+    ],
+    "No conflict dengan animasi CSS existing": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542667747
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796544493621
+      }
+    ],
+    "No FOUC (Flash of Unstyled Content)": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542667849
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796544494127
+      }
+    ],
+    "Timestamp muncul di UI": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542667966
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796544528485
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796545039722
+      }
+    ],
+    "Format: \"Last updated: HH:MM WIB\"": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542668196
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796545040696
+      }
+    ],
+    "Terupdate setiap polling success": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542668501
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796545040283
+      }
+    ],
+    "Style subtle (tidak mencolok)": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542668742
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796545039439
+      }
+    ],
+    "Auto-refresh pause saat tab hidden": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542668954
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796544518253
+      }
+    ],
+    "Auto-refresh resume saat tab visible": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542669187
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796544518864
+      }
+    ],
+    "Immediate refresh saat tab kembali active": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542669424
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796544519467
+      }
+    ],
+    "Graceful degradation kalau API tidak supported": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542669724
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796544519760
+      }
+    ],
+    "Max 10 requests/min per IP enforced": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542670003
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796545049040
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796546256377
+      }
+    ],
+    "Return 429 Too Many Requests jika exceed": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542670224
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796546256684
+      }
+    ],
+    "Rate limit reset setiap 60 detik": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542670513
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796546257246
+      }
+    ],
+    "No memory leak (old entries cleaned)": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542670848
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796546257815
+      }
+    ],
+    "All test cases pass": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542671147
+      },
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796546266517
+      }
+    ],
+    "No critical bugs found": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542671419
+      }
+    ],
+    "No console errors": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542671996
+      }
+    ],
+    "No memory leak after 1 hour session": [
+      {
+        "executionId": "c4ea1b3d-47b5-4e2a-a1f7-b26fdfd8edff",
+        "chatSessionId": "sess_b9b6b052-3eca-4389-b862-f18554781c7f",
+        "timestamp": 1796542672287
+      }
+    ]
+  }
+}

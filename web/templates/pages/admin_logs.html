@@ -1,0 +1,76 @@
+{% extends "base_admin.html" %}
+
+{% block title %}Log Agen AI & Admin — Kedai Kopi Gayo{% endblock %}
+{% block breadcrumb %}Audit Trail & Log Tool Calling{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="border-b border-[rgba(188,163,127,0.12)] pb-6">
+    <h1 class="font-serif text-3xl font-bold text-on-surface">Log Aktivitas Agen AI & Audit Trail</h1>
+    <p class="text-xs text-tertiary mt-1">Transparansi pemanggilan tool oleh LLM dan rekam jejak aksi administratif.</p>
+  </div>
+
+  <!-- Log Tool Agen AI -->
+  <div class="bg-[#12100D] border border-[rgba(188,163,127,0.18)]">
+    <div class="p-4 border-b border-[rgba(188,163,127,0.12)] flex items-center justify-between">
+      <h3 class="font-serif text-lg font-bold text-on-surface">Log Pemanggilan Tool AI ({{ tool_logs | length }})</h3>
+      <span class="text-[10px] text-emerald-400 bg-emerald-950/40 px-2 py-0.5 border border-emerald-800/40">Audit Real-Time</span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-[#0A0806] text-tertiary uppercase tracking-wider text-[10px] border-b border-[rgba(188,163,127,0.12)]">
+          <tr>
+            <th class="p-3">Waktu</th>
+            <th class="p-3">Sesi ID</th>
+            <th class="p-3">Tool</th>
+            <th class="p-3">Argumen Masukan</th>
+            <th class="p-3">Hasil Kembalian</th>
+            <th class="p-3">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[rgba(188,163,127,0.08)]">
+          {% if tool_logs | length == 0 %}
+          <tr><td colspan="6" class="p-6 text-center text-tertiary">Belum ada pemanggilan tool yang tercatat.</td></tr>
+          {% else %}
+          {% for tl in tool_logs %}
+          <tr class="hover:bg-[#181512]/60 font-mono text-[11px]">
+            <td class="p-3 text-tertiary whitespace-nowrap">{{ tl.created_at[11:19] }}</td>
+            <td class="p-3 text-tertiary truncate max-w-[100px]">{{ tl.session_id }}</td>
+            <td class="p-3 text-secondary font-bold">{{ tl.tool }}</td>
+            <td class="p-3 text-on-surface truncate max-w-xs">{{ tl.args }}</td>
+            <td class="p-3 text-tertiary truncate max-w-xs">{{ tl.result }}</td>
+            <td class="p-3">
+              {% if tl.ok %}
+              <span class="text-emerald-400 font-bold">OK ✓</span>
+              {% else %}
+              <span class="text-rose-400 font-bold">FAIL ✗</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Log Aksi Admin -->
+  <div class="bg-[#12100D] border border-[rgba(188,163,127,0.18)]">
+    <div class="p-4 border-b border-[rgba(188,163,127,0.12)]">
+      <h3 class="font-serif text-lg font-bold text-on-surface">Log Tindakan Pemilik / Admin ({{ admin_logs | length }})</h3>
+    </div>
+    <div class="p-4 space-y-2 text-xs font-mono">
+      {% for al in admin_logs %}
+      <div class="p-2.5 bg-[#0A0806] border border-[rgba(188,163,127,0.08)] flex justify-between items-center">
+        <div>
+          <span class="text-primary font-bold">[{{ al.action }}]</span>
+          <span class="text-on-surface ml-2">{{ al.detail }}</span>
+        </div>
+        <span class="text-[10px] text-tertiary">{{ al.created_at }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

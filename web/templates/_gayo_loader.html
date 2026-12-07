@@ -1,0 +1,207 @@
+<!-- Kedai Kopi Gayo · 2s Pour-Over & Orbital Brew Loader (GPU-composited only, no heavy filters) -->
+<style>
+#gayo-loader{
+  position:fixed;inset:0;z-index:2147483600;
+  display:grid;place-items:center;
+  background:radial-gradient(68% 58% at 50% 42%, #2c1c14 0%, #170f0b 65%, #110b08 100%);
+  color:#f1e6d4;
+  opacity:1;transform:scale(1);
+  transition:opacity .42s cubic-bezier(.16,1,.3,1),transform .42s cubic-bezier(.16,1,.3,1),visibility .42s;
+  will-change:opacity,transform;
+}
+#gayo-loader.done{opacity:0;transform:scale(1.03);visibility:hidden;pointer-events:none}
+.gl-wrap{
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+  padding:20px;text-align:center;
+  animation:gl-in .45s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes gl-in{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+
+.gl-stage{position:relative;width:116px;height:116px;display:grid;place-items:center}
+.gl-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.gl-ring-track{fill:none;stroke:rgba(241,230,212,.1);stroke-width:2.5}
+.gl-ring-prog{
+  fill:none;stroke:url(#glGold);stroke-width:3;stroke-linecap:round;
+  stroke-dasharray:327;stroke-dashoffset:327;
+  animation:gl-arc 1.85s cubic-bezier(.4,0,.2,1) .08s forwards;
+}
+@keyframes gl-arc{to{stroke-dashoffset:0}}
+
+.gl-cup-svg{width:64px;height:64px;overflow:visible}
+.gl-steam{
+  fill:none;stroke:#f5d588;stroke-width:2;stroke-linecap:round;opacity:0;
+  animation:gl-steam 1.6s ease-in-out infinite;
+}
+.gl-steam.s2{animation-delay:.35s}
+.gl-steam.s3{animation-delay:.7s}
+@keyframes gl-steam{
+  0%{opacity:0;transform:translateY(4px) scaleY(.75)}
+  40%{opacity:.85}
+  100%{opacity:0;transform:translateY(-9px) scaleY(1.08)}
+}
+
+.gl-brew-fill{
+  transform-box:fill-box;transform-origin:bottom center;
+  transform:scaleY(.05);
+  animation:gl-pour 1.75s cubic-bezier(.22,1,.36,1) .12s forwards;
+}
+@keyframes gl-pour{
+  0%{transform:scaleY(.04)}
+  45%{transform:scaleY(.62)}
+  100%{transform:scaleY(1)}
+}
+.gl-drop{
+  fill:#e0a43a;opacity:0;
+  animation:gl-drip 1.1s ease-in infinite;
+}
+@keyframes gl-drip{
+  0%{opacity:0;transform:translateY(-6px) scale(.7)}
+  35%{opacity:1;transform:translateY(1px) scale(1)}
+  85%{opacity:.8;transform:translateY(11px) scale(.8)}
+  100%{opacity:0;transform:translateY(14px) scale(.5)}
+}
+
+.gl-brand{display:flex;align-items:center;gap:9px}
+.gl-brand img{width:22px;height:22px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.gl-title{
+  font-family:Georgia,'Times New Roman',serif;font-style:italic;
+  font-size:21px;font-weight:700;letter-spacing:.02em;color:#f5ead7;
+}
+.gl-sub{
+  font-family:'JetBrains Mono',ui-monospace,monospace;
+  font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+  color:rgba(224,164,58,.86);
+  margin-top:-8px;
+}
+.gl-dots{
+  display:inline-flex;align-items:center;gap:6px;margin-top:2px;
+  font-family:system-ui,sans-serif;font-size:11px;color:rgba(241,230,212,.68);letter-spacing:.06em;
+}
+.gl-dots i{
+  width:5px;height:5px;border-radius:50%;background:#e0a43a;
+  animation:gl-pulse .9s ease-in-out infinite alternate;
+}
+.gl-dots i:nth-child(2){animation-delay:.2s}
+.gl-dots i:nth-child(3){animation-delay:.4s}
+@keyframes gl-pulse{from{opacity:.25;transform:scale(.75)}to{opacity:1;transform:scale(1.15)}}
+
+@media(prefers-reduced-motion:reduce){
+  #gayo-loader{display:none!important}
+}
+html.gl-skip #gayo-loader{display:none!important}
+</style>
+<script>
+(function(){
+  try{
+    var p=location.pathname||'';
+    var isAdmin=p.indexOf('/admin')===0;
+    var isDash=(p==='/admin'||p==='/admin/');
+    var isReload=false;
+    var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+    if(nav) isReload=(nav.type==='reload');
+    else if(performance.navigation) isReload=(performance.navigation.type===1);
+    if(isAdmin && !isDash && !isReload){
+      document.documentElement.classList.add('gl-skip');
+    }
+  }catch(e){}
+})();
+</script>
+
+<div id="gayo-loader" aria-hidden="true">
+  <div class="gl-wrap">
+    <div class="gl-stage">
+      <svg class="gl-ring" viewBox="0 0 116 116">
+        <defs>
+          <linearGradient id="glGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f7dca0"/>
+            <stop offset="55%" stop-color="#e0a43a"/>
+            <stop offset="100%" stop-color="#b97723"/>
+          </linearGradient>
+        </defs>
+        <circle class="gl-ring-track" cx="58" cy="58" r="52"/>
+        <circle class="gl-ring-prog" cx="58" cy="58" r="52"/>
+      </svg>
+
+      <svg class="gl-cup-svg" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <clipPath id="glCupClip">
+            <path d="M16 32 H44 V42 C44 49.5 38.2 55 30 55 C21.8 55 16 49.5 16 42 Z"/>
+          </clipPath>
+          <linearGradient id="glBrew" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e5a943"/>
+            <stop offset="40%" stop-color="#8c4e24"/>
+            <stop offset="100%" stop-color="#3c2112"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Steam wisps -->
+        <path class="gl-steam s1" d="M23 23 C21 19 25 16 23 12"/>
+        <path class="gl-steam s2" d="M30 22 C28 17 32 14 30 9"/>
+        <path class="gl-steam s3" d="M37 23 C35 19 39 16 37 12"/>
+
+        <!-- Falling brew drop -->
+        <circle class="gl-drop" cx="30" cy="24" r="1.9"/>
+
+        <!-- Rising coffee liquid inside cup -->
+        <g clip-path="url(#glCupClip)">
+          <rect class="gl-brew-fill" x="15" y="34" width="30" height="22" fill="url(#glBrew)"/>
+        </g>
+
+        <!-- Cup body & handle -->
+        <path d="M16 32 H44 V42 C44 49.5 38.2 55 30 55 C21.8 55 16 49.5 16 42 Z"
+              stroke="#f1e6d4" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M44 35.5 H48 C50.5 35.5 52 37.5 52 40 C52 42.5 50.5 44.5 48 44.5 H44"
+              stroke="#f1e6d4" stroke-width="2.2" stroke-linecap="round"/>
+
+        <!-- Saucer -->
+        <path d="M12 58 H48" stroke="#e0a43a" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="gl-brand">
+      <img src="/static/img/logo-gayo.svg" alt="" width="22" height="22">
+      <div class="gl-title">Kedai Kopi Gayo</div>
+    </div>
+    <div class="gl-sub">Aceh Tengah · 1.500 MDPL</div>
+    <div class="gl-dots">
+      <i></i><i></i><i></i>
+      <span>Menyeduh sajian terbaik</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  if(document.documentElement.classList.contains('gl-skip')){
+    window.__gayoLoaderDone=true;
+    setTimeout(function(){ window.dispatchEvent(new CustomEvent('gayo:ready')); },0);
+    return;
+  }
+  var el=document.getElementById('gayo-loader');
+  if(!el) return;
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches){
+    window.__gayoLoaderDone=true;
+    setTimeout(function(){ window.dispatchEvent(new CustomEvent('gayo:ready')); },0);
+    return;
+  }
+  var t0=Date.now(), MIN_MS=1950, hidden=false;
+  function hide(){
+    if(hidden) return;
+    hidden=true;
+    window.__gayoLoaderDone=true;
+    el.classList.add('done');
+    window.dispatchEvent(new CustomEvent('gayo:ready'));
+    setTimeout(function(){ el.style.display='none'; }, 450);
+  }
+  function scheduleHide(){
+    var left=Math.max(0, MIN_MS - (Date.now() - t0));
+    setTimeout(hide, left);
+  }
+  if(document.readyState==='complete') scheduleHide();
+  else {
+    document.addEventListener('DOMContentLoaded', scheduleHide, {once:true});
+    window.addEventListener('load', scheduleHide, {once:true});
+  }
+  setTimeout(hide, 2600);
+})();
+</script>

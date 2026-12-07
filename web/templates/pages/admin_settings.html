@@ -1,0 +1,76 @@
+{% extends "base_admin.html" %}
+
+{% block title %}Pengaturan Sistem — Kedai Kopi Gayo{% endblock %}
+{% block breadcrumb %}Parameter Keamanan & Konfigurasi{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-4xl">
+  <div class="border-b border-[rgba(188,163,127,0.12)] pb-6">
+    <h1 class="font-serif text-3xl font-bold text-on-surface">Pengaturan Sistem & Batas Keamanan</h1>
+    <p class="text-xs text-tertiary mt-1">Konfigurasi limit percakapan, proteksi rate limiting, dan integritas LLM.</p>
+  </div>
+
+  <div class="bg-[#12100D] border border-[rgba(188,163,127,0.18)] p-6 space-y-6">
+    <h3 class="font-serif text-lg font-bold text-on-surface border-b border-[rgba(188,163,127,0.1)] pb-3">Status Koneksi LLM Gemini</h3>
+    
+    <div class="flex items-center justify-between p-4 bg-[#0A0806] border border-[rgba(188,163,127,0.15)]">
+      <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-2xl {% if gemini_key_present %}text-emerald-400{% else %}text-amber-400{% endif %}">
+          {% if gemini_key_present %}check_circle{% else %}warning{% endif %}
+        </span>
+        <div>
+          <div class="font-bold text-xs text-on-surface">
+            {% if gemini_key_present %}Kunci API Gemini Terdeteksi (Production Mode){% else %}Kunci API Belum Diberikan (Scripted FakeLLM Mode){% endif %}
+          </div>
+          <div class="text-[11px] text-tertiary">
+            {% if gemini_key_present %}Agen menggunakan model gemini-1.5-pro / flash native function calling.{% else %}Sistem berjalan dalam mode simulasi / pengujian scripted skenario.{% endif %}
+          </div>
+        </div>
+      </div>
+      <span class="text-[11px] uppercase tracking-wider font-bold px-3 py-1 {% if gemini_key_present %}bg-emerald-950/60 text-emerald-300 border border-emerald-800{% else %}bg-amber-950/60 text-amber-300 border border-amber-800{% endif %}">
+        {% if gemini_key_present %}Aktif{% else %}Simulasi{% endif %}
+      </span>
+    </div>
+
+    <h3 class="font-serif text-lg font-bold text-on-surface border-b border-[rgba(188,163,127,0.1)] pb-3 pt-4">Batas Keamanan & Rate Limit Per Sesi</h3>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
+      <div class="p-4 bg-[#0A0806] border border-[rgba(188,163,127,0.1)] space-y-1">
+        <div class="text-tertiary text-[10px] uppercase">Maksimum Karakter / Pesan</div>
+        <div class="text-primary font-bold text-base">{{ config_info.max_msg_len }} Karakter</div>
+      </div>
+
+      <div class="p-4 bg-[#0A0806] border border-[rgba(188,163,127,0.1)] space-y-1">
+        <div class="text-tertiary text-[10px] uppercase">Maksimum Pesan / Sesi</div>
+        <div class="text-primary font-bold text-base">{{ config_info.max_history }} Pesan</div>
+      </div>
+
+      <div class="p-4 bg-[#0A0806] border border-[rgba(188,163,127,0.1)] space-y-1">
+        <div class="text-tertiary text-[10px] uppercase">Batas Pesanan Sukses / Sesi</div>
+        <div class="text-primary font-bold text-base">{{ config_info.max_orders_per_session }} Kali</div>
+      </div>
+
+      <div class="p-4 bg-[#0A0806] border border-[rgba(188,163,127,0.1)] space-y-1">
+        <div class="text-tertiary text-[10px] uppercase">Rate Limit (detik antar pesan)</div>
+        <div class="text-primary font-bold text-base">{{ config_info.rate_limit_seconds }}s</div>
+      </div>
+
+      <div class="p-4 bg-[#0A0806] border border-[rgba(188,163,127,0.1)] space-y-1">
+        <div class="text-tertiary text-[10px] uppercase">Model AI</div>
+        <div class="text-primary font-bold text-base font-mono text-sm">{{ config_info.model_name }}</div>
+      </div>
+
+      <div class="p-4 bg-[#0A0806] border border-[rgba(188,163,127,0.1)] space-y-1">
+        <div class="text-tertiary text-[10px] uppercase">Zona Waktu Server</div>
+        <div class="text-primary font-bold text-base">{{ config_info.timezone }}</div>
+      </div>
+
+      <div class="p-4 bg-[#0A0806] border border-[rgba(188,163,127,0.1)] space-y-1 sm:col-span-2">
+        <div class="text-tertiary text-[10px] uppercase">Max Tool Rounds per Request</div>
+        <div class="text-primary font-bold text-base">{{ config_info.max_tool_rounds }} Rounds</div>
+        <div class="text-[10px] text-tertiary">Batas berapa kali AI boleh memanggil tool dalam satu pesan</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

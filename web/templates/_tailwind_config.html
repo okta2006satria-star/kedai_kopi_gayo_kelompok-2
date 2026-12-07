@@ -1,0 +1,105 @@
+<!-- Shared Tailwind Config — Kedai Kopi Gayo (token dari template chocolate bar) -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        /* ── Chocolate-bar template tokens ── */
+        "paper":           "#efe7d8",
+        "paper-2":         "#e5dac4",
+        "paper-3":         "#d9ccb2",
+        "ink":             "#1d1a16",
+        "ink-2":           "#4b4237",
+        "viridian":        "#1d4a40",
+        "viridian-2":      "#163a32",
+        "viridian-ink":    "#efe7d8",
+        "viridian-mut":    "#b9c9bf",
+        "saffron":         "#e0a43a",
+        "saffron-ink":     "#80500b",
+        "cacao":           "#1f1410",
+        "cacao-2":         "#2c1d16",
+        "cacao-ink":       "#f1e6d4",
+        "cacao-mut":       "#c7b49c",
+        "error":           "#a3271c",
+        /* ── Alias untuk komponen lama ── */
+        "background":      "#1f1410",
+        "surface":         "#1f1410",
+        "surface-low":     "#2c1d16",
+        "surface-mid":     "#2c1d16",
+        "surface-high":    "#3a2920",
+        "primary":         "#e0a43a",
+        "primary-dim":     "#b8832c",
+        "on-primary":      "#1d1a16",
+        "secondary":       "#f1e6d4",
+        "on-secondary":    "#1d1a16",
+        "tertiary":        "#c7b49c",
+        "on-surface":      "#f1e6d4",
+        "on-surface-soft": "#c7b49c",
+        "on-background":   "#f1e6d4",
+        "success":         "#4a7c59",
+        "warning":         "#e0a43a",
+      },
+      fontFamily: {
+        display: ['"Bodoni Moda"', '"Didot"', 'Georgia', 'serif'],
+        serif:   ['"EB Garamond"', 'Georgia', 'serif'],
+        body:    ['"Literata"', 'Georgia', 'serif'],
+        sans:    ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+        mono:    ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+        script:  ['"Pinyon Script"', 'cursive'],
+      },
+      transitionTimingFunction: {
+        "out": "cubic-bezier(.2,.7,.1,1)",
+        "ui":  "cubic-bezier(.23,1,.32,1)",
+      },
+    }
+  }
+};
+</script>
+<style>
+/* ── Global base ── */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: #1f1410;
+  color: #f1e6d4;
+  font-family: "Literata", Georgia, serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3,h4,h5 { font-family: "Bodoni Moda","Didot",Georgia,serif; letter-spacing: -.01em; }
+/* scrollbar */
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(224,164,58,.25); border-radius:999px; }
+/* selection */
+::selection { background:#e0a43a; color:#1d1a16; }
+/* focus */
+:focus-visible { outline:2px solid #e0a43a; outline-offset:3px; border-radius:2px; }
+/* inputs */
+input,textarea,select { background:#1a0f0b; border:1px solid rgba(224,164,58,.2); color:#f1e6d4; border-radius:4px; font-family:inherit; font-size:14px; transition:border-color .2s; caret-color:#1d4a40; }
+input:focus,textarea:focus,select:focus { outline:none; border-color:#e0a43a; box-shadow:0 0 0 3px rgba(224,164,58,.12); }
+input::placeholder,textarea::placeholder { color:rgba(224,164,58,.3); }
+/* material icons */
+.material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; vertical-align:middle; display:inline-block; }
+/* mono label utility */
+.mono { font-family:"IBM Plex Mono",ui-monospace,monospace; font-weight:500; font-size:11px; letter-spacing:.18em; text-transform:uppercase; }
+/* reveal */
+.reveal { opacity:0; transform:translateY(16px); }
+.reveal.in { opacity:1; transform:none; transition:opacity .7s cubic-bezier(.2,.7,.1,1),transform .7s cubic-bezier(.2,.7,.1,1); }
+@media(prefers-reduced-motion:reduce){ .reveal,.reveal.in{ opacity:1;transform:none;transition:none; } }
+/* badge status */
+.sb { display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.04em; }
+.sb-new     { background:rgba(96,165,250,.12);color:#93c5fd; }
+.sb-process { background:rgba(224,164,58,.12);color:#fcd34d; }
+.sb-done    { background:rgba(74,222,128,.12);color:#86efac; }
+.sb-cancel  { background:rgba(248,113,113,.12);color:#fca5a5; }
+/* toast */
+.g-toast { position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;padding:10px 20px;border-radius:4px;font-size:12px;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap; }
+.toast-ok   { background:#166534;color:#bbf7d0;border:1px solid #15803d; }
+.toast-warn { background:#78350f;color:#fef3c7;border:1px solid #92400e; }
+.toast-err  { background:#7f1d1d;color:#fee2e2;border:1px solid #991b1b; }
+.toast-info { background:#1e3a5f;color:#bfdbfe;border:1px solid #1d4ed8; }
+</style>

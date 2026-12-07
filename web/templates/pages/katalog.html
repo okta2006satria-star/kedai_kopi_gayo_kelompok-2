@@ -1,0 +1,1608 @@
+{% extends "base.html" %}
+{% block title %}Katalog — Kedai Kopi Gayo{% endblock %}
+
+{% block head %}
+<style>
+/* ══ Remap warna lama → token chocolate-bar ══ */
+:root {
+  /* Semua #0a0806, #100d0a, #0e0b09 → --cacao */
+  /* Semua #c8a86a → --saffron */
+  /* Semua #ede5d8, #f4efe6 → --cacao-ink */
+}
+/* Background remap */
+body { background: var(--cacao, #1f1410); }
+#detail-card { background: linear-gradient(145deg, #2c1d16 0%, #1f1410 100%) !important; }
+#cart-drawer { background: #1f1410 !important; border-left-color: rgba(224,164,58,.18) !important; }
+#cart-foot   { background: #140f0c !important; }
+.suc-card    { background: #2c1d16 !important; border-color: rgba(224,164,58,.3) !important; }
+.stage::before { background: linear-gradient(to right, #1f1410 20%, transparent) !important; }
+.stage::after  { background: linear-gradient(to left,  #1f1410 20%, transparent) !important; }
+/* Primary color remap: #c8a86a → saffron #e0a43a */
+.f-chip.active, .cart-fab, #cart-count { background: #e0a43a !important; color: #1d1a16 !important; border-color: #e0a43a !important; }
+.d-price, .d-star, .d-btn-ai, .feat-price, .nav-btn { color: #e0a43a !important; }
+.d-btn-cart { background: linear-gradient(135deg, #e0a43a 0%, #f1c16a 100%) !important; color: #1d1a16 !important; }
+.d-btn-ai   { border-color: rgba(224,164,58,.25) !important; color: #e0a43a !important; background: rgba(224,164,58,.05) !important; }
+.dot.active { background: #e0a43a !important; }
+/* Text color remap */
+.d-name, .d-spec-val { color: #f1e6d4 !important; }
+.d-desc, .d-spec-label, .d-notes-label, .d-star-label, .d-stock-bar-label, #cart-summary, .d-price-unit { color: #c7b49c !important; }
+.d-note-pill { color: #f1c16a !important; border-color: rgba(224,164,58,.2) !important; background: rgba(224,164,58,.08) !important; }
+
+/* ═══════════════════════════════════════
+   PERSPEKTIF SCENE
+═══════════════════════════════════════ */
+.stage {
+  width: 100%;
+  height: 100vh;
+  min-height: 580px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* Filter bar */
+.f-bar {
+  position: absolute;
+  top: 20px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; gap: 8px; flex-wrap: wrap;
+  justify-content: center; z-index: 20;
+  padding: 0 20px;
+}
+.f-chip {
+  padding: 5px 16px; border-radius: 999px;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+  border: 1px solid rgba(200,168,106,0.2);
+  color: rgba(200,168,106,0.5);
+  background: rgba(10,8,6,0.65);
+  cursor: pointer; transition: all 0.2s;
+  backdrop-filter: blur(4px);
+}
+.f-chip:hover  { border-color: rgba(200,168,106,0.5); color: #c8a86a; }
+.f-chip.active { background: #c8a86a; color: #1c1710; border-color: #c8a86a; font-weight: 700; }
+
+/* ── Perspektif container ── */
+/* == SCROLL SNAP CAROUSEL == */
+.perspective-wrap {
+  width: 100%;
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.cards-track {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  overflow-x: scroll;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  width: 100%;
+  padding: 40px 0;
+  cursor: grab;
+}
+.cards-track:active { cursor: grabbing; }
+.cards-track::-webkit-scrollbar { display: none; }
+/* Spacer agar kartu pertama & terakhir bisa di-center */
+.cards-track::before,
+.cards-track::after {
+  content: '';
+  flex-shrink: 0;
+  width: calc(50vw - 130px);
+  min-width: calc(50vw - 130px);
+}
+
+.p-card {
+  position: relative;
+  flex-shrink: 0;
+  width: 260px;
+  height: 360px;
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+  scroll-snap-align: center;
+  border: 1px solid rgba(201,163,106,0.16);
+  transform: scale(0.82);
+  opacity: 0.72;
+  transition: transform 0.45s cubic-bezier(0.16,1,0.3,1),
+              opacity   0.35s ease,
+              box-shadow 0.35s ease,
+              border-color 0.35s ease;
+}
+.p-card:hover:not(.is-active) {
+  opacity: 0.92;
+  transform: scale(0.88) translateY(-6px);
+  border-color: rgba(201,163,106,0.4);
+}
+.p-card.is-active {
+  transform: scale(1.0) perspective(900px) rotateY(0deg) !important;
+  opacity: 1 !important;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.65), 0 0 40px rgba(200,168,106,0.15);
+}
+.p-card img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+.p-card-overlay {
+  position: absolute; inset: 0; border-radius: 18px;
+  transition: background 0.35s;
+}
+.p-card-label {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 60px 18px 18px;
+  background: linear-gradient(to top, rgba(10,8,6,0.92) 0%, transparent 100%);
+  border-radius: 0 0 18px 18px;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+}
+.p-card.is-active .p-card-label { opacity: 1; transform: translateY(0); }
+.stock-badge {
+  position: absolute; top: 12px; left: 12px;
+  font-size: 10px; font-weight: 700; padding: 3px 9px;
+  border-radius: 999px; text-transform: uppercase; letter-spacing: 0.08em;
+  backdrop-filter: blur(4px);
+}
+.stock-badge.low  { background: rgba(251,191,36,0.9); color: #1c1710; }
+.stock-badge.out  { background: rgba(239,68,68,0.9);  color: #fff; }
+.nav-btn {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  z-index: 30; width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(200,168,106,0.1); border: 1px solid rgba(200,168,106,0.25);
+  color: #c8a86a; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s; pointer-events: all;
+}
+.nav-btn:hover { background: rgba(200,168,106,0.22); transform: translateY(-50%) scale(1.1); }
+.nav-btn.prev { left: 16px; }
+.nav-btn.next { right: 16px; }
+.stage::before, .stage::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 100px;
+  pointer-events: none; z-index: 10;
+}
+.stage::before { left: 0;  background: linear-gradient(to right, #100d0a 20%, transparent); }
+.stage::after  { right: 0; background: linear-gradient(to left,  #100d0a 20%, transparent); }
+
+/* ── Dot indicators ── */
+.dots-row {
+  position: absolute; bottom: 56px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; gap: 6px; z-index: 20;
+}
+.dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(200,168,106,0.2);
+  transition: all 0.3s; cursor: pointer;
+}
+.dot.active { background: #c8a86a; transform: scale(1.5); }
+
+/* ── Hint drag ── */
+.drag-hint-bar {
+  position: absolute; bottom: 10px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: rgba(200,168,106,0.3); pointer-events: none;
+  animation: hintPulse 2.5s ease-in-out infinite;
+}
+@keyframes hintPulse { 0%,100%{opacity:0.3;} 50%{opacity:0.6;} }
+
+/* ═══════════════════════════════════════
+   DETAIL OVERLAY — REDESIGN
+═══════════════════════════════════════ */
+#detail-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(5,3,2,0.92); backdrop-filter: blur(20px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+#detail-overlay.open { opacity: 1; pointer-events: all; }
+
+#detail-card {
+  position: relative; width: 100%; max-width: 860px;
+  background: linear-gradient(145deg, #1c1812 0%, #141008 100%);
+  border: 1px solid rgba(200,168,106,0.2);
+  border-radius: 24px; overflow: hidden;
+  transform: scale(0.9) translateY(28px);
+  transition: transform 0.5s cubic-bezier(0.16,1,0.3,1);
+  box-shadow: 0 60px 140px rgba(0,0,0,0.85), 0 0 0 1px rgba(200,168,106,0.05);
+}
+#detail-overlay.open #detail-card { transform: scale(1) translateY(0); }
+
+/* Layout 2 kolom dalam card */
+.d-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 520px;
+}
+@media (max-width: 680px) {
+  .d-layout { grid-template-columns: 1fr; }
+  #d-3d-col { height: 260px; }
+}
+
+/* ── Kolom kiri: 3D + gambar ── */
+#d-3d-col {
+  position: relative;
+  background: linear-gradient(135deg, #0f0d08 0%, #1a1510 100%);
+  border-right: 1px solid rgba(200,168,106,0.1);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  overflow: hidden;
+  min-height: 400px;
+}
+/* Glow latar 3D */
+#d-3d-col::before {
+  content: '';
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 300px; height: 300px;
+  background: radial-gradient(ellipse, rgba(200,168,106,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+/* Gambar fallback (blur, sebagai bg) */
+#d-bg-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; opacity: 0.18;
+  filter: blur(12px) saturate(0.6);
+  transform: scale(1.1);
+}
+/* Canvas 3D produk */
+#d-3d-canvas {
+  position: relative; z-index: 2;
+  width: 100%; height: 100%;
+  display: block;
+}
+/* Badge premium kiri atas */
+.d-badge-premium {
+  position: absolute; top: 16px; left: 16px; z-index: 10;
+  display: flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(200,168,106,0.12);
+  border: 1px solid rgba(200,168,106,0.3);
+  font-size: 9px; text-transform: uppercase; letter-spacing: 0.15em;
+  color: #c8a86a;
+}
+/* Category badge kanan atas */
+.d-badge-cat {
+  position: absolute; top: 16px; right: 16px; z-index: 10;
+  padding: 4px 11px; border-radius: 999px;
+  font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em;
+  font-weight: 700;
+}
+/* Model switcher kecil di bawah 3D */
+.d-model-switcher {
+  position: absolute; bottom: 14px; left: 50%;
+  transform: translateX(-50%); z-index: 10;
+  display: flex; gap: 5px;
+}
+.d-mswitch {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(10,8,6,0.7); border: 1px solid rgba(200,168,106,0.2);
+  color: rgba(200,168,106,0.5); font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s;
+}
+.d-mswitch:hover, .d-mswitch.active {
+  background: rgba(200,168,106,0.15); border-color: #c8a86a; color: #c8a86a;
+}
+
+/* ── Kolom kanan: info ── */
+.d-info {
+  padding: 28px 26px; display: flex; flex-direction: column; gap: 0;
+  overflow-y: auto; max-height: 560px;
+}
+.d-info::-webkit-scrollbar { width: 3px; }
+.d-info::-webkit-scrollbar-thumb { background: rgba(200,168,106,0.2); border-radius: 999px; }
+
+.d-sku  {
+  font-size: 9px; text-transform: uppercase; letter-spacing: 0.22em;
+  color: rgba(200,168,106,0.45); margin-bottom: 7px;
+  display: flex; align-items: center; gap: 7px;
+}
+.d-sku::before {
+  content: ''; width: 20px; height: 1px;
+  background: linear-gradient(to right, transparent, rgba(200,168,106,0.4));
+}
+.d-name {
+  font-family: 'EB Garamond', serif;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  color: #ede5d8; line-height: 1.1; margin-bottom: 8px;
+}
+/* Harga dengan highlight */
+.d-price-wrap { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+.d-price {
+  font-family: 'EB Garamond', serif; font-size: 1.6rem;
+  font-weight: 700; color: #c8a86a;
+}
+.d-price-unit {
+  font-size: 11px; color: rgba(200,168,106,0.5);
+  text-transform: uppercase; letter-spacing: 0.1em;
+}
+/* Divider gold */
+.d-divider {
+  height: 1px; margin: 12px 0;
+  background: linear-gradient(to right, rgba(200,168,106,0.3), transparent);
+}
+.d-desc { font-size: 12.5px; color: #9e9080; line-height: 1.7; margin-bottom: 14px; }
+
+/* Specs 2x2 */
+.d-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.d-spec {
+  background: rgba(255,255,255,0.025); border: 1px solid rgba(200,168,106,0.08);
+  border-radius: 10px; padding: 10px 12px;
+  transition: border-color 0.2s;
+}
+.d-spec:hover { border-color: rgba(200,168,106,0.2); }
+.d-spec-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.15em; color: #9e9080; margin-bottom: 4px; }
+.d-spec-val   { font-size: 12px; font-weight: 600; color: #ede5d8; }
+
+/* Tasting notes — visual pills */
+.d-notes-wrap { margin-bottom: 16px; }
+.d-notes-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.15em; color: #9e9080; margin-bottom: 7px; }
+.d-notes-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.d-note-pill {
+  padding: 4px 11px; border-radius: 999px;
+  background: rgba(200,168,106,0.08); border: 1px solid rgba(200,168,106,0.18);
+  font-size: 11px; color: #ddc890; font-style: italic;
+}
+
+/* Rating bintang dekoratif */
+.d-stars { display: flex; gap: 2px; margin-bottom: 14px; align-items: center; gap: 6px; }
+.d-star { color: #c8a86a; font-size: 14px; }
+.d-star-label { font-size: 11px; color: #9e9080; }
+
+/* Stok bar */
+.d-stock-bar-wrap { margin-bottom: 16px; }
+.d-stock-bar-label { display: flex; justify-content: space-between; font-size: 10px; color: #9e9080; margin-bottom: 5px; }
+.d-stock-bar-track { height: 3px; background: rgba(255,255,255,0.06); border-radius: 999px; }
+.d-stock-bar-fill  { height: 3px; border-radius: 999px; transition: width 0.8s cubic-bezier(0.16,1,0.3,1); }
+
+/* Tombol aksi */
+.d-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
+.d-btn-cart {
+  flex: 1; padding: 13px; border: none; border-radius: 11px;
+  background: linear-gradient(135deg, #c8a86a 0%, #ddc890 100%);
+  color: #1c1710; font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
+  transition: all 0.2s; box-shadow: 0 4px 20px rgba(200,168,106,0.3);
+}
+.d-btn-cart:hover:not(:disabled) {
+  transform: translateY(-1px); box-shadow: 0 7px 28px rgba(200,168,106,0.4);
+}
+.d-btn-cart:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+.d-btn-ai {
+  padding: 13px 16px; border-radius: 11px; text-decoration: none;
+  border: 1px solid rgba(200,168,106,0.25); color: #c8a86a;
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+  display: flex; align-items: center; gap: 6px; transition: all 0.2s;
+  background: rgba(200,168,106,0.05);
+}
+.d-btn-ai:hover { background: rgba(200,168,106,0.12); border-color: #c8a86a; }
+
+/* Close button */
+.d-close {
+  position: absolute; top: 14px; right: 14px; z-index: 20;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(0,0,0,0.5); border: 1px solid rgba(200,168,106,0.2);
+  color: #ede5d8; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s; font-size: 15px;
+}
+.d-close:hover { background: rgba(200,168,106,0.2); transform: scale(1.1); }
+.d-btn-ai:hover { background: rgba(200,168,106,0.1); border-color: #c8a86a; }
+
+/* ═══════════════════════════════════════
+   CART DRAWER
+═══════════════════════════════════════ */
+#cart-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,0.6);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+}
+#cart-overlay.open { opacity: 1; pointer-events: all; }
+#cart-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0;
+  width: min(100%, 420px); z-index: 110;
+  background: #0e0b09; border-left: 1px solid rgba(200,168,106,0.18);
+  display: flex; flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.35s cubic-bezier(0.16,1,0.3,1);
+  box-shadow: -20px 0 60px rgba(0,0,0,0.5);
+}
+#cart-drawer.open { transform: translateX(0); }
+
+/* Cart FAB */
+.cart-fab {
+  position: fixed; bottom: 28px; right: 28px; z-index: 50;
+  width: 54px; height: 54px; border-radius: 50%;
+  background: #c8a86a; color: #1c1710; border: none;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 24px rgba(200,168,106,0.4);
+  cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+}
+.cart-fab:hover { transform: scale(1.1); box-shadow: 0 12px 36px rgba(200,168,106,0.55); }
+
+/* Modal sukses */
+#suc-modal {
+  display: none; position: fixed; inset: 0; z-index: 300;
+  align-items: center; justify-content: center; padding: 20px;
+  background: rgba(0,0,0,0.75);
+}
+#suc-modal.open { display: flex; }
+.suc-card {
+  background: #181410; border: 1px solid rgba(200,168,106,0.3);
+  border-radius: 16px; padding: 32px; max-width: 380px; width: 100%;
+  text-align: center; box-shadow: 0 32px 80px rgba(0,0,0,0.6);
+  animation: scaleIn 0.35s cubic-bezier(0.16,1,0.3,1) both;
+}
+@keyframes scaleIn { from{opacity:0;transform:scale(0.9)} to{opacity:1;transform:scale(1)} }
+
+/* Search modal */
+#search-modal {
+  display: none; position: fixed; inset: 0; z-index: 400;
+  align-items: center; justify-content: center; padding: 20px;
+  background: rgba(0,0,0,0.8);
+}
+#search-modal.open { display: flex; }
+
+/* Toast */
+.g-toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  z-index: 9999; padding: 10px 20px; border-radius: 8px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  animation: toastIn 0.3s cubic-bezier(0.16,1,0.3,1) both;
+  pointer-events: none;
+}
+@keyframes toastIn { from{opacity:0;transform:translate(-50%,12px)} to{opacity:1;transform:translate(-50%,0)} }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% if products | length == 0 %}
+<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:16px;">
+  <span class="material-symbols-outlined" style="font-size:64px;color:rgba(200,168,106,0.2);">search_off</span>
+  <h2 class="font-serif" style="color:#ede5d8;font-size:1.8rem;">Tidak ada produk ditemukan</h2>
+  <a href="/katalog" style="color:#c8a86a;text-decoration:none;">← Lihat semua produk</a>
+</div>
+{% else %}
+
+<!-- ═══ STAGE ═══ -->
+<div class="stage" id="stage">
+
+  <!-- Filter -->
+  <div class="f-bar">
+    {% for cat in ["Semua","Biji","Minuman","Makanan","Alat"] %}
+    <button class="f-chip{% if category==cat %} active{% endif %}"
+            onclick="gotoFilter('{{ cat }}')">{{ cat }}</button>
+    {% endfor %}
+    <button class="f-chip" onclick="openSearch()">
+      <span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;">search</span>
+    </button>
+  </div>
+
+  <!-- Perspektif wrap -->
+  <div class="perspective-wrap">
+    <!-- Nav arrows -->
+    <button class="nav-btn prev" onclick="move(-1)" aria-label="Sebelumnya">
+      <span class="material-symbols-outlined">chevron_left</span>
+    </button>
+    <button class="nav-btn next" onclick="move(1)" aria-label="Berikutnya">
+      <span class="material-symbols-outlined">chevron_right</span>
+    </button>
+
+    <!-- Track berisi semua card -->
+    <div class="cards-track" id="cards-track">
+      {% for p in products %}
+      <div class="p-card" data-idx="{{ loop.index0 }}" onclick="onCardClick({{ loop.index0 }})">
+        <img src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy">
+        <div class="p-card-overlay"></div>
+
+        {% if p.stock == 0 %}
+        <span class="stock-badge out">Habis</span>
+        {% elif p.stock <= 5 %}
+        <span class="stock-badge low">Sisa {{ p.stock }}</span>
+        {% endif %}
+
+        <!-- Label bawah (hanya tampil saat aktif) -->
+        <div class="p-card-label">
+          <div style="font-size:9px;text-transform:uppercase;letter-spacing:0.15em;color:rgba(200,168,106,0.6);margin-bottom:3px;">{{ p.category }}</div>
+          <div style="font-family:'EB Garamond',serif;font-size:1.15rem;font-weight:600;color:#ede5d8;line-height:1.2;">{{ p.name }}</div>
+          <div style="font-family:'EB Garamond',serif;font-size:1rem;color:#c8a86a;font-weight:700;margin-top:3px;">Rp {{ "{:,}".format(p.price).replace(',','.') }}</div>
+          <div style="font-size:10px;color:rgba(200,168,106,0.5);margin-top:6px;">Klik untuk detail →</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Dot indicators -->
+  <div class="dots-row" id="dots-row">
+    {% for p in products %}
+    <div class="dot{% if loop.first %} active{% endif %}"
+         onclick="scrollToCard({{ loop.index0 }})"></div>
+    {% endfor %}
+  </div>
+
+  <!-- Drag hint -->
+  <div class="drag-hint-bar">
+    <span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;">swipe</span>
+    Drag · Scroll · ← →
+  </div>
+
+</div>
+{% endif %}
+
+<!-- ═══ DETAIL OVERLAY ═══ -->
+<div id="detail-overlay" onclick="closeDetailOutside(event)">
+  <div id="detail-card">
+    <button class="d-close" onclick="closeDetail()">✕</button>
+
+    <div class="d-layout">
+
+      <!-- ── Kolom Kiri: 3D ── -->
+      <div id="d-3d-col">
+        <img id="d-bg-img" src="" alt="">
+        <canvas id="d-3d-canvas"></canvas>
+
+        <div class="d-badge-premium">
+          <span class="material-symbols-outlined" style="font-size:11px;">verified</span>
+          Single Origin
+        </div>
+        <div class="d-badge-cat" id="d-badge-cat"></div>
+
+        <!-- Mini switcher jika biji kopi: Biji / Cangkir / Kemasan -->
+        <div class="d-model-switcher" id="d-model-sw">
+          <button class="d-mswitch active" data-m="bean" onclick="switchDetailModel('bean')" title="Biji">
+            <span class="material-symbols-outlined" style="font-size:13px;">eco</span>
+          </button>
+          <button class="d-mswitch" data-m="cup" onclick="switchDetailModel('cup')" title="Cangkir">
+            <span class="material-symbols-outlined" style="font-size:13px;">local_cafe</span>
+          </button>
+          <button class="d-mswitch" data-m="bag" onclick="switchDetailModel('bag')" title="Kemasan">
+            <span class="material-symbols-outlined" style="font-size:13px;">inventory_2</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Kolom Kanan: Info ── -->
+      <div class="d-info">
+        <div class="d-sku" id="d-sku"></div>
+        <div class="d-name" id="d-name"></div>
+
+        <div class="d-price-wrap">
+          <div class="d-price" id="d-price"></div>
+          <div class="d-price-unit">/ pcs</div>
+        </div>
+
+        <div class="d-divider"></div>
+        <div class="d-desc" id="d-desc"></div>
+
+        <!-- Specs -->
+        <div class="d-specs">
+          <div class="d-spec">
+            <div class="d-spec-label">Kategori</div>
+            <div class="d-spec-val" id="d-cat"></div>
+          </div>
+          <div class="d-spec">
+            <div class="d-spec-label">Proses</div>
+            <div class="d-spec-val" id="d-proc"></div>
+          </div>
+          <div class="d-spec">
+            <div class="d-spec-label">Stok</div>
+            <div class="d-spec-val" id="d-stock"></div>
+          </div>
+          <div class="d-spec">
+            <div class="d-spec-label">Asal</div>
+            <div class="d-spec-val" id="d-origin"></div>
+          </div>
+        </div>
+
+        <!-- Stok bar visual -->
+        <div class="d-stock-bar-wrap" id="d-stock-bar-wrap">
+          <div class="d-stock-bar-label">
+            <span>Ketersediaan stok</span>
+            <span id="d-stock-pct"></span>
+          </div>
+          <div class="d-stock-bar-track">
+            <div class="d-stock-bar-fill" id="d-stock-bar-fill"></div>
+          </div>
+        </div>
+
+        <!-- Tasting notes pills -->
+        <div class="d-notes-wrap" id="d-notes-wrap">
+          <div class="d-notes-label">Tasting Notes</div>
+          <div class="d-notes-pills" id="d-notes-pills"></div>
+        </div>
+
+        <!-- Rating bintang dekoratif -->
+        <div class="d-stars" id="d-stars">
+          <span class="d-star material-symbols-outlined" style="font-variation-settings:'FILL' 1;">star</span>
+          <span class="d-star material-symbols-outlined" style="font-variation-settings:'FILL' 1;">star</span>
+          <span class="d-star material-symbols-outlined" style="font-variation-settings:'FILL' 1;">star</span>
+          <span class="d-star material-symbols-outlined" style="font-variation-settings:'FILL' 1;">star</span>
+          <span class="d-star material-symbols-outlined" style="font-variation-settings:'FILL' 0;">star</span>
+          <span class="d-star-label">Premium Arabika</span>
+        </div>
+
+        <!-- Tombol aksi -->
+        <div class="d-actions">
+          <button id="d-cart-btn" class="d-btn-cart" onclick="addFromDetail()">
+            <span class="material-symbols-outlined" style="font-size:17px;">add_shopping_cart</span>
+            Tambah ke Keranjang
+          </button>
+          <a id="d-ai-btn" href="/chat" class="d-btn-ai">
+            <span class="material-symbols-outlined" style="font-size:17px;">smart_toy</span>
+            AI
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CART FAB ═══ -->
+<button class="cart-fab" onclick="openCart()">
+  <span class="material-symbols-outlined" style="font-size:23px;">shopping_basket</span>
+  <span id="fab-badge" style="display:none;position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;background:#ef4444;color:#fff;font-size:10px;font-weight:700;align-items:center;justify-content:center;"></span>
+</button>
+
+<!-- ═══ CART OVERLAY + DRAWER ═══ -->
+<div id="cart-overlay" onclick="closeCart()"></div>
+<div id="cart-drawer">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(200,168,106,0.12);">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="material-symbols-outlined" style="color:#c8a86a;">shopping_basket</span>
+      <span class="font-serif" style="font-size:1.1rem;color:#ede5d8;">Keranjang</span>
+      <span id="cart-count" style="background:#c8a86a;color:#1c1710;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">0 item</span>
+    </div>
+    <button onclick="closeCart()" style="color:#9e9080;background:none;border:none;cursor:pointer;font-size:22px;line-height:1;">✕</button>
+  </div>
+  <div id="cart-list" style="flex:1;overflow-y:auto;padding:16px 20px;"></div>
+  <div id="cart-empty" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#9e9080;text-align:center;padding:24px;">
+    <span class="material-symbols-outlined" style="font-size:48px;opacity:0.2;">shopping_basket</span>
+    <p style="font-size:13px;">Keranjang kosong</p>
+    <p style="font-size:11px;opacity:0.5;">Klik produk untuk menambahkan</p>
+  </div>
+  <div id="cart-foot" style="display:none;padding:16px 20px;border-top:1px solid rgba(200,168,106,0.12);background:#0a0806;flex-direction:column;gap:14px;">
+    <div id="cart-summary" style="font-size:11px;color:#9e9080;"></div>
+    <div style="display:flex;justify-content:space-between;padding-top:10px;border-top:1px solid rgba(200,168,106,0.1);">
+      <span style="font-size:12px;font-weight:600;color:#ede5d8;text-transform:uppercase;letter-spacing:0.08em;">Total</span>
+      <span id="cart-total" class="font-serif" style="font-size:1.5rem;font-weight:700;color:#c8a86a;">Rp 0</span>
+    </div>
+    <div>
+      <label style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:#9e9080;display:block;margin-bottom:6px;">Nama Pemesan *</label>
+      <input id="co-name" type="text" maxlength="80" placeholder="Nama kamu..."
+             style="width:100%;background:#181410;border:1px solid rgba(200,168,106,0.2);border-radius:8px;padding:11px 14px;font-size:13px;color:#ede5d8;">
+      <p id="co-err" style="font-size:10px;color:#f87171;display:none;margin-top:4px;">Nama minimal 2 karakter.</p>
+    </div>
+    <button id="co-btn" onclick="submitCheckout()"
+            style="width:100%;padding:13px;background:#166534;color:#bbf7d0;border:none;border-radius:10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background 0.2s;">
+      <span class="material-symbols-outlined" style="font-size:18px;">check_circle</span>
+      Konfirmasi & Pesan
+    </button>
+  </div>
+</div>
+
+<!-- ═══ SUCCESS MODAL ═══ -->
+<div id="suc-modal">
+  <div class="suc-card">
+    <span class="material-symbols-outlined" style="font-size:52px;color:#4ade80;">task_alt</span>
+    <h3 class="font-serif" style="font-size:1.6rem;color:#ede5d8;margin:12px 0 6px;">Pesanan Diterima!</h3>
+    <p id="suc-msg" style="font-size:12px;color:#9e9080;line-height:1.6;margin-bottom:12px;"></p>
+    <div id="suc-items" style="text-align:left;background:#100d0a;border:1px solid rgba(200,168,106,0.1);border-radius:8px;padding:12px;font-size:11px;font-family:monospace;color:#ddc890;max-height:140px;overflow-y:auto;margin-bottom:16px;"></div>
+    <div style="display:flex;gap:10px;">
+      <button onclick="closeSuc()" style="flex:1;padding:11px;background:transparent;border:1px solid rgba(200,168,106,0.25);border-radius:8px;color:#9e9080;font-size:12px;cursor:pointer;">Tutup</button>
+      <a href="/admin" style="flex:1;padding:11px;background:#c8a86a;color:#1c1710;border-radius:8px;font-size:12px;font-weight:700;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;">Lihat Admin →</a>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SEARCH MODAL ═══ -->
+<div id="search-modal" onclick="if(event.target===this)closeSearch()">
+  <div style="background:#181410;border:1px solid rgba(200,168,106,0.2);border-radius:14px;padding:24px;width:100%;max-width:400px;">
+    <h3 class="font-serif" style="color:#ede5d8;font-size:1.3rem;margin-bottom:14px;">Cari Produk</h3>
+    <input id="search-inp" type="text" value="{{ q }}" placeholder="Nama produk..."
+           style="width:100%;background:#100d0a;border:1px solid rgba(200,168,106,0.2);border-radius:8px;padding:11px 14px;font-size:13px;color:#ede5d8;margin-bottom:12px;">
+    <button onclick="doSearch()"
+            style="width:100%;padding:11px;background:#c8a86a;color:#1c1710;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">Cari</button>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* ════ DATA PRODUK ════ */
+const PRODUCTS = [
+{% for p in products %}
+  {
+    id:      {{ p.id }},
+    name:    {{ p.name     | tojson }},
+    price:   {{ p.price }},
+    stock:   {{ p.stock }},
+    category:{{ p.category | tojson }},
+    sku:     {{ (p.sku or ('GYO-'~p.id)) | tojson }},
+    image:   {{ p.image_url | tojson }},
+    origin:  {{ (p.origin  or 'Tanah Gayo') | tojson }},
+    process: {{ (p.process or '—')          | tojson }},
+    notes:   {{ (p.tasting_notes or '')     | tojson }},
+    desc:    {{ (p.description   or '')     | tojson }},
+  }{% if not loop.last %},{% endif %}
+{% endfor %}
+];
+
+const N      = PRODUCTS.length;
+const track  = document.getElementById('cards-track');
+const cards  = Array.from(track.querySelectorAll('.p-card'));
+const dotsEl = Array.from(document.querySelectorAll('#dots-row .dot'));
+
+let currentIdx = 0;
+
+/* Tandai kartu aktif berdasarkan posisi scroll */
+function updateActive() {
+  if (!track || cards.length === 0) return;
+  /* Posisi scroll saat ini di dalam track */
+  const scrollLeft = track.scrollLeft;
+  const trackW     = track.clientWidth;
+  const center     = scrollLeft + trackW / 2;
+
+  let nearest = 0, minD = Infinity;
+  cards.forEach((c, i) => {
+    /* offsetLeft relatif terhadap track (bukan viewport) */
+    const cardCenter = c.offsetLeft + c.offsetWidth / 2;
+    const d = Math.abs(cardCenter - center);
+    if (d < minD) { minD = d; nearest = i; }
+  });
+
+  cards.forEach((c, i) => {
+    const off = i - nearest;
+    const abs = Math.abs(off);
+    c.style.visibility    = abs > 4 ? 'hidden' : '';
+    c.style.pointerEvents = abs > 4 ? 'none'   : '';
+
+    if (abs < 0.5) {
+      c.style.transform = 'scale(1.0) perspective(900px) rotateY(0deg)';
+      c.style.opacity   = '1';
+      c.classList.add('is-active');
+    } else {
+      const rot = Math.sign(off) * Math.min(abs / 3 * 42, 42);
+      const sc  = Math.max(1 - abs / 3 * 0.22, 0.78);
+      const opa = Math.max(1 - abs / 3 * 0.58, 0.42);
+      c.style.transform = `scale(${sc}) perspective(900px) rotateY(${rot}deg)`;
+      c.style.opacity   = String(opa);
+      c.classList.remove('is-active');
+    }
+    const ov = c.querySelector('.p-card-overlay');
+    if (ov) ov.style.background = abs < 0.5
+      ? 'transparent'
+      : `rgba(10,8,6,${Math.min(abs * 0.28, 0.65)})`;
+  });
+  dotsEl.forEach((d, i) => d.classList.toggle('active', i === nearest));
+  currentIdx = nearest;
+}
+
+/* Scroll ke kartu tertentu */
+function scrollToCard(idx) {
+  idx = ((idx % N) + N) % N;
+  const card = cards[idx];
+  if (!card) return;
+  const tw   = track.getBoundingClientRect();
+  const cr   = card.getBoundingClientRect();
+  const offset = cr.left - tw.left - (tw.width / 2 - cr.width / 2);
+  track.scrollBy({ left: offset, behavior: 'smooth' });
+}
+function move(dir) { scrollToCard(currentIdx + dir); }
+
+/* Tombol panah */
+function carouselNav(dir) { move(dir); }
+
+/* Scroll event */
+track.addEventListener('scroll', updateActive, { passive: true });
+
+/* Keyboard */
+document.addEventListener('keydown', e => {
+  if (['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)) return;
+  if (e.key === 'ArrowLeft')  move(-1);
+  if (e.key === 'ArrowRight') move(1);
+  if (e.key === 'Enter')      openDetail(currentIdx);
+  if (e.key === 'Escape')     { closeDetail(); closeCart(); closeSearch(); }
+});
+
+/* Init */
+if (track && cards.length > 0) {
+  updateActive();
+  /* Auto-update tiap 100ms untuk tangkap perubahan halus */
+  setInterval(updateActive, 120);
+} else {
+  console.error('Carousel init failed: track or cards not found');
+}
+
+/* ════ KLIK CARD ════ */
+function onCardClick(idx) {
+  if (idx !== currentIdx) { scrollToCard(idx); return; }
+  openDetail(idx);
+}
+
+/* ════ DETAIL ════ */
+let detailProd = null;
+let detail3dRenderer = null;
+let detail3dRaf = null;
+
+/* Kategori → warna badge & model 3D default */
+const CAT_CFG = {
+  'Biji':    { color:'rgba(200,168,106,0.9)', text:'#1c1710', model:'bean' },
+  'Minuman': { color:'rgba(96,165,250,0.85)', text:'#fff',    model:'cup'  },
+  'Makanan': { color:'rgba(74,222,128,0.85)', text:'#1c1710', model:'bag'  },
+  'Alat':    { color:'rgba(248,113,113,0.8)', text:'#fff',    model:'v60'  },
+};
+
+function openDetail(idx) {
+  const p = PRODUCTS[idx];
+  if (!p) return;
+  detailProd = p;
+
+  /* Teks */
+  document.getElementById('d-sku').textContent   = p.sku;
+  document.getElementById('d-name').textContent  = p.name;
+  document.getElementById('d-price').textContent = 'Rp ' + p.price.toLocaleString('id-ID');
+  document.getElementById('d-desc').textContent  = p.desc || '—';
+  document.getElementById('d-cat').textContent   = p.category;
+  document.getElementById('d-proc').textContent  = p.process;
+  document.getElementById('d-stock').textContent = p.stock > 0 ? p.stock + ' unit' : 'Habis';
+  document.getElementById('d-origin').textContent= p.origin;
+
+  /* Badge kategori */
+  const cfg = CAT_CFG[p.category] || { color:'rgba(200,168,106,0.8)', text:'#1c1710', model:'bean' };
+  const badgeCat = document.getElementById('d-badge-cat');
+  badgeCat.textContent = p.category;
+  badgeCat.style.background = cfg.color;
+  badgeCat.style.color = cfg.text;
+
+  /* Tasting notes → pills */
+  const pillsWrap = document.getElementById('d-notes-pills');
+  const notesWrap = document.getElementById('d-notes-wrap');
+  if (p.notes) {
+    notesWrap.style.display = '';
+    pillsWrap.innerHTML = p.notes.split(',').map(n =>
+      `<span class="d-note-pill">${esc(n.trim())}</span>`
+    ).join('');
+  } else { notesWrap.style.display = 'none'; }
+
+  /* Stok bar */
+  const maxStock = 50; // asumsi max stok tampil
+  const pct = Math.min(Math.round(p.stock / maxStock * 100), 100);
+  document.getElementById('d-stock-pct').textContent = p.stock > 0 ? p.stock + ' unit tersisa' : 'Habis';
+  const fill = document.getElementById('d-stock-bar-fill');
+  fill.style.width = '0%';
+  fill.style.background = p.stock === 0 ? '#f87171' : p.stock <= 5 ? '#fbbf24' : '#c8a86a';
+  setTimeout(() => { fill.style.width = pct + '%'; }, 100);
+
+  /* Tombol cart */
+  const btn = document.getElementById('d-cart-btn');
+  if (p.stock <= 0) {
+    btn.disabled = true;
+    btn.innerHTML = '<span>Stok Habis</span>';
+  } else {
+    btn.disabled = false;
+    btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:17px;">add_shopping_cart</span>Tambah ke Keranjang';
+  }
+
+  /* AI link — bawa nama produk, chat langsung tanya jumlah & nama */
+  document.getElementById('d-ai-btn').href = '/chat?prefill=' + encodeURIComponent('Pesan 1 ' + p.name + ' atas nama ');
+
+  /* Background blur image */
+  document.getElementById('d-bg-img').src = p.image;
+
+  /* Buka overlay */
+  document.getElementById('detail-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  /* 3D — kirim objek produk lengkap */
+  setTimeout(() => startDetail3D(p), 50);
+}
+
+/* ── Detail 3D — model berbeda per SKU/nama produk ── */
+function startDetail3D(prod) {
+  stopDetail3D();
+  const canvas = document.getElementById('d-3d-canvas');
+  if (!canvas || typeof THREE === 'undefined') return;
+
+  const W = () => canvas.clientWidth  || 300;
+  const H = () => canvas.clientHeight || 400;
+
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, W()/H(), 0.1, 60);
+  camera.position.set(0, 0.3, 6.5);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setClearColor(0, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.4;
+  renderer.setSize(W(), H(), false);
+  detail3dRenderer = renderer;
+
+  /* Lighting */
+  scene.add(new THREE.AmbientLight(0x7a5c38, 4.0));
+  const kL = new THREE.DirectionalLight(0xfff8e8, 9.5);
+  kL.position.set(4,6,7); scene.add(kL);
+  const fL = new THREE.DirectionalLight(0xffdf80, 4.0);
+  fL.position.set(-5,0,5); scene.add(fL);
+  const rL = new THREE.DirectionalLight(0xc8b4f0, 1.8);
+  rL.position.set(0,-4,-5); scene.add(rL);
+
+  /* Materials */
+  const mat = {
+    dark:    new THREE.MeshStandardMaterial({color:0x2e2318,roughness:0.25,metalness:0.65}),
+    gold:    new THREE.MeshStandardMaterial({color:0xd4a84b,roughness:0.18,metalness:0.98}),
+    coffee:  new THREE.MeshStandardMaterial({color:0x3d1f0a,roughness:0.55,metalness:0.05}),
+    cream:   new THREE.MeshStandardMaterial({color:0xf0e2c0,roughness:0.65,metalness:0.0}),
+    glass:   new THREE.MeshStandardMaterial({color:0xd4eef8,roughness:0.04,transparent:true,opacity:0.5}),
+    foam:    new THREE.MeshStandardMaterial({color:0xf5eed8,roughness:0.9,metalness:0.0}),
+    ceramic: new THREE.MeshStandardMaterial({color:0x1e1812,roughness:0.1,metalness:0.0}),
+    kraft:   new THREE.MeshStandardMaterial({color:0xc8956a,roughness:0.75,metalness:0.0}),
+    metal:   new THREE.MeshStandardMaterial({color:0xb8b8b0,roughness:0.2,metalness:0.9}),
+    espresso:new THREE.MeshStandardMaterial({color:0x1a0905,roughness:0.9,metalness:0.0}),
+    milk:    new THREE.MeshStandardMaterial({color:0xf0e8d8,roughness:0.8,metalness:0.0}),
+    icebrown:new THREE.MeshStandardMaterial({color:0x2a1205,roughness:0.9,transparent:true,opacity:0.75}),
+    stainless:new THREE.MeshStandardMaterial({color:0xd0d0c8,roughness:0.15,metalness:0.95}),
+    wood:    new THREE.MeshStandardMaterial({color:0x8b5e3c,roughness:0.7,metalness:0.0}),
+    teh:     new THREE.MeshStandardMaterial({color:0xc8783a,roughness:0.9,transparent:true,opacity:0.8}),
+  };
+
+  /* Helpers */
+  const L = (pts,s=64) => new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),s);
+  const M = (geo,m) => new THREE.Mesh(geo,m);
+  const T = (r,t,r2=12,r3=64) => new THREE.TorusGeometry(r,t,r2,r3);
+  const C = (rt,rb,h,s=32) => new THREE.CylinderGeometry(rt,rb,h,s);
+  const B = (w,h,d) => new THREE.BoxGeometry(w,h,d);
+  const S = (r,w=32,h2=24) => new THREE.SphereGeometry(r,w,h2);
+
+  const g = new THREE.Group();
+  const sku  = prod.sku  || '';
+  const name = prod.name || '';
+  const cat  = prod.category || '';
+
+  /* ════════════════════════════════════
+     MODEL PER PRODUK (berdasarkan SKU)
+  ════════════════════════════════════ */
+
+  /* ── BIJI KOPI ── */
+  if (sku === 'GYO-ARB-01' || sku === 'GYO-PEA-02' || sku === 'GYO-NAT-03' || sku === 'GYO-HNY-04' || sku === 'GYO-DRK-05') {
+    // Kantong kemasan kraft kopi (berbeda-beda warnanya per varian)
+    const bagColor = {
+      'GYO-ARB-01': 0xc89050, // Arabika — kraft natural
+      'GYO-PEA-02': 0x9a7050, // Peaberry — coklat tua
+      'GYO-NAT-03': 0xb06030, // Natural — merah bata
+      'GYO-HNY-04': 0xd4a040, // Honey — kuning keemasan
+      'GYO-DRK-05': 0x3a2010, // Dark Roast — hitam pekat
+    }[sku];
+    const bagMat = new THREE.MeshStandardMaterial({color: bagColor, roughness:0.72, metalness:0.0});
+
+    // Badan kantong kraft (extrude shape)
+    const bagShape = new THREE.Shape();
+    bagShape.moveTo(-0.75,-1.1); bagShape.lineTo(-0.78,-0.3);
+    bagShape.bezierCurveTo(-0.80,0.4,-0.72,0.9,-0.60,1.05);
+    bagShape.lineTo(0.60,1.05);
+    bagShape.bezierCurveTo(0.72,0.9,0.80,0.4,0.78,-0.3);
+    bagShape.lineTo(0.75,-1.1); bagShape.closePath();
+    const bagGeo = new THREE.ExtrudeGeometry(bagShape,{depth:0.52,bevelEnabled:true,bevelSize:0.025,bevelThickness:0.02,bevelSegments:2});
+    bagGeo.center(); g.add(M(bagGeo, bagMat));
+
+    // Label area tengah (cream)
+    const labelGeo = new THREE.PlaneGeometry(1.0, 0.65);
+    const label = M(labelGeo, mat.cream); label.position.set(0,0,0.28); g.add(label);
+
+    // Bingkai gold pada label
+    for (const [x,y,w,h] of [[-0.5,-0.325,0.02,0.65],[0.5,-0.325,0.02,0.65],[-0.5,-0.325,1.0,0.02],[-0.5,0.325,1.0,0.02]]) {
+      const lf = M(B(w||1.0,h||0.65,0.01), mat.gold); lf.position.set(x+(w||1.0)/2,y+(h||0.65)/2,0.29); g.add(lf);
+    }
+
+    // Logo lingkaran di label
+    const logo = M(T(0.2,0.015,8,32), mat.gold);
+    logo.rotation.x=Math.PI/2; logo.position.set(0,0.1,0.295); g.add(logo);
+    const logoInner = M(T(0.1,0.01,8,24), mat.gold);
+    logoInner.rotation.x=Math.PI/2; logoInner.position.set(0,0.1,0.296); g.add(logoInner);
+
+    // Segel atas
+    const sealMat = new THREE.MeshStandardMaterial({color: bagColor, roughness:0.4,metalness:0.3});
+    const seal = M(B(1.52,0.22,0.52), sealMat); seal.position.y=1.05; g.add(seal);
+    const sealLine = M(B(1.55,0.03,0.56), mat.gold); sealLine.position.y=0.945; g.add(sealLine);
+
+    // Lubang gantungan
+    const hole = M(T(0.08,0.025,10,28), mat.gold);
+    hole.rotation.x=Math.PI/2; hole.position.set(0,1.14,0); g.add(hole);
+
+    // Biji kopi berhamburan di depan kantong
+    const beanPositions = [[0.6,-0.5,0.6],[-0.5,-0.7,0.5],[0.3,-0.9,0.7],[-0.3,-0.4,0.55]];
+    beanPositions.forEach(([bx,by,bz]) => {
+      const b2 = new THREE.Group();
+      const bgeo = S(0.12,20,16); bgeo.scale(1.0,0.72,0.52);
+      b2.add(M(bgeo, new THREE.MeshStandardMaterial({color:0x2a1205,roughness:0.5,metalness:0.1})));
+      b2.position.set(bx,by,bz);
+      b2.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, Math.random()*Math.PI);
+      g.add(b2);
+    });
+  }
+
+  /* ── ESPRESSO ── */
+  else if (sku === 'MNM-ESP-01') {
+    // Cangkir espresso kecil + piringan
+    const cupPts = [[0.05,-0.6],[0.5,-0.6],[0.58,-0.55],[0.64,-0.3],[0.68,0.1],[0.65,0.45],[0.05,0.45]];
+    g.add(M(L(cupPts,48), mat.ceramic));
+    // Bagian dalam gelap
+    const innerPts = [[0.05,0.44],[0.6,0.44],[0.62,0.3],[0.6,-0.4],[0.05,-0.42]];
+    g.add(M(L(innerPts,48), new THREE.MeshStandardMaterial({color:0x0a0603,roughness:0.9})));
+    // Espresso (cairan coklat gelap dengan crema)
+    const espSurf = M(new THREE.CircleGeometry(0.58,48), new THREE.MeshStandardMaterial({color:0x2a1005,roughness:0.9}));
+    espSurf.rotation.x=-Math.PI/2; espSurf.position.y=0.4; g.add(espSurf);
+    // Crema (cincin keemasan di permukaan)
+    const crema = M(T(0.44,0.1,8,36), new THREE.MeshStandardMaterial({color:0xd4902a,roughness:0.9,metalness:0}));
+    crema.rotation.x=Math.PI/2; crema.position.y=0.44; g.add(crema);
+    // Gold rim
+    const cupRim = M(T(0.66,0.02,10,64), mat.gold);
+    cupRim.rotation.x=Math.PI/2; cupRim.position.y=0.46; g.add(cupRim);
+    // Handle
+    const hGeo = new THREE.TorusGeometry(0.3,0.045,10,28,Math.PI);
+    const handle = M(hGeo, mat.ceramic);
+    handle.position.set(0.65,-0.05,0); handle.rotation.z=Math.PI/2; g.add(handle);
+    // Piringan (saucer)
+    const saucerPts = [[0.05,-0.65],[1.1,-0.72],[1.18,-0.65],[1.15,-0.6],[0.65,-0.56],[0.05,-0.56]];
+    g.add(M(L(saucerPts,64), mat.ceramic));
+    const saucerRim = M(T(1.14,0.018,8,64), mat.gold);
+    saucerRim.rotation.x=Math.PI/2; saucerRim.position.y=-0.63; g.add(saucerRim);
+    // Uap naik (tube)
+    const steamCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0,0.5,0),new THREE.Vector3(0.1,0.9,0),new THREE.Vector3(-0.08,1.3,0),new THREE.Vector3(0.05,1.7,0)]);
+    const steamGeo = new THREE.TubeGeometry(steamCurve,20,0.015,6,false);
+    g.add(M(steamGeo, new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0.15})));
+  }
+
+  /* ── AMERICANO — gelas besar dengan cairan hitam ── */
+  else if (sku === 'MNM-AME-02') {
+    // Gelas rocks/tumbler
+    const glassPts = [[0.1,-1.1],[0.78,-1.12],[0.84,-1.0],[0.88,-0.3],[0.9,0.6],[0.88,0.85],[0.1,0.85]];
+    g.add(M(L(glassPts,48), mat.glass));
+    // Americano hitam
+    const ameGeo = L([[0.08,-1.0],[0.74,-1.0],[0.79,-0.8],[0.83,0.4],[0.08,0.4]],48);
+    g.add(M(ameGeo, new THREE.MeshStandardMaterial({color:0x0d0603,roughness:0.9,transparent:true,opacity:0.9})));
+    // Permukaan
+    const surf = M(new THREE.CircleGeometry(0.8,48), new THREE.MeshStandardMaterial({color:0x0d0603,roughness:0.9}));
+    surf.rotation.x=-Math.PI/2; surf.position.y=0.4; g.add(surf);
+    // Rim gelas
+    const rGlass = M(T(0.9,0.028,10,64), mat.glass);
+    rGlass.rotation.x=Math.PI/2; rGlass.position.y=0.86; g.add(rGlass);
+  }
+
+  /* ── KOPI SUSU / LATTE / CAPPUCCINO — gelas dengan milk foam & latte art ── */
+  else if (sku === 'MNM-KSG-03' || sku === 'MNM-LAT-04' || sku === 'MNM-CAP-05') {
+    const isCap = sku === 'MNM-CAP-05';
+    // Gelas/cangkir lebar
+    const gpPts = [[0.1,-1.1],[0.74,-1.12],[0.82,-0.9],[0.88,-0.2],[0.9,0.6],[0.1,0.6]];
+    g.add(M(L(gpPts,48), isCap ? mat.ceramic : mat.glass));
+    // Susu di bawah
+    const milkGeo = L([[0.08,-1.0],[0.69,-1.0],[0.76,-0.5],[0.08,-0.5]],48);
+    g.add(M(milkGeo, mat.icebrown));
+    // Milk foam tebal di atas
+    const foamCyl = M(C(0.88,0.88,isCap?0.5:0.18,32), mat.foam);
+    foamCyl.position.y = isCap ? 0.3 : 0.52; g.add(foamCyl);
+    // Latte art — daun
+    const artColor = new THREE.MeshStandardMaterial({color:0xb06020,roughness:0.9});
+    const topY = isCap ? 0.56 : 0.62;
+    // Lingkaran besar
+    const c1 = M(T(0.5,0.03,8,36), artColor); c1.rotation.x=Math.PI/2; c1.position.y=topY; g.add(c1);
+    const c2 = M(T(0.3,0.025,8,32), artColor); c2.rotation.x=Math.PI/2; c2.position.y=topY; g.add(c2);
+    // Garis tengah
+    const lineGeo = new THREE.BoxGeometry(0.02,0.001,0.9);
+    const line = M(lineGeo, artColor); line.position.y=topY+0.001; g.add(line);
+    // Rim
+    const capRim = M(T(0.9,0.025,10,64), isCap?mat.gold:mat.glass);
+    capRim.rotation.x=Math.PI/2; capRim.position.y=0.62; g.add(capRim);
+    if (isCap) {
+      const handleG = new THREE.TorusGeometry(0.4,0.055,12,32,Math.PI);
+      const capHandle = M(handleG, mat.ceramic);
+      capHandle.position.set(0.9,0,0); capHandle.rotation.z = Math.PI/2;
+      g.add(capHandle);
+    }
+  }
+
+  /* ── V60 SINGLE ORIGIN — dripper kaca di atas server ── */
+  else if (sku === 'MNM-V60-06') {
+    // Dripper V60 kaca
+    const v60Pts = [];
+    for(let i=0;i<=24;i++){const t=i/24;v60Pts.push([t*1.5+0.08,0.9-t*1.8]);}
+    g.add(M(L(v60Pts,48), mat.glass));
+    const topRing = M(T(1.58,0.055,12,72), mat.metal);
+    topRing.rotation.x=Math.PI/2; topRing.position.y=0.9; g.add(topRing);
+    // Filter kertas
+    const filterPts = [[0.07,0.8],[0.32,0.6],[0.72,0.15],[1.08,-0.35],[1.35,-0.78]];
+    g.add(M(L(filterPts,48), new THREE.MeshStandardMaterial({color:0xf5ead0,roughness:0.9,transparent:true,opacity:0.9})));
+    // Bubuk kopi
+    const groundPts = [[0.07,0.1],[0.5,-0.1],[0.65,-0.2],[0.07,-0.2]];
+    g.add(M(L(groundPts,48), new THREE.MeshStandardMaterial({color:0x2a1508,roughness:0.95})));
+    // Leher + ring
+    const neck = M(C(0.14,0.1,0.5,24), mat.glass); neck.position.y=-1.1; g.add(neck);
+    const neckRing = M(T(0.14,0.022,10,36), mat.gold); neckRing.rotation.x=Math.PI/2; neckRing.position.y=-0.9; g.add(neckRing);
+    // Server di bawah (lathe)
+    const srvPts = [[0.05,-2.0],[0.9,-2.0],[0.95,-1.9],[0.98,-1.4],[0.9,-1.3],[0.05,-1.3]];
+    g.add(M(L(srvPts,48), mat.glass));
+    const kopi = L([[0.07,-1.95],[0.84,-1.95],[0.88,-1.7],[0.07,-1.7]],48);
+    g.add(M(kopi, new THREE.MeshStandardMaterial({color:0x1a0905,roughness:0.9,transparent:true,opacity:0.85})));
+  }
+
+  /* ── ES KOPI GULA AREN — gelas iced dengan aren ── */
+  else if (sku === 'MNM-ARE-07') {
+    // Gelas besar
+    const gpPts = [[0.1,-1.2],[0.76,-1.22],[0.84,-1.0],[0.9,-0.1],[0.92,0.9],[0.88,1.0],[0.1,1.0]];
+    g.add(M(L(gpPts,48), mat.glass));
+    // Gula aren (layer bawah, coklat pekat)
+    const arenGeo = L([[0.08,-1.1],[0.72,-1.1],[0.78,-0.6],[0.08,-0.6]],48);
+    g.add(M(arenGeo, new THREE.MeshStandardMaterial({color:0x4a1a02,roughness:0.9,transparent:true,opacity:0.9})));
+    // Kopi di tengah
+    const kopiGeo = L([[0.08,-0.6],[0.76,-0.6],[0.8,0.2],[0.08,0.2]],48);
+    g.add(M(kopiGeo, new THREE.MeshStandardMaterial({color:0x1a0905,roughness:0.9,transparent:true,opacity:0.85})));
+    // Susu di atas (gradasi)
+    const milkGeo = L([[0.08,0.2],[0.78,0.2],[0.82,0.6],[0.08,0.6]],48);
+    g.add(M(milkGeo, new THREE.MeshStandardMaterial({color:0xd4c0a0,roughness:0.9,transparent:true,opacity:0.75})));
+    // Es batu (3 kubus kecil)
+    for (const [ix,iy,iz] of [[-0.3,0,0.4],[0.3,0.2,0.3],[0,0.4,0.5]]) {
+      const ice = M(B(0.3,0.3,0.3), new THREE.MeshStandardMaterial({color:0xe0f0ff,roughness:0.0,metalness:0,transparent:true,opacity:0.65}));
+      ice.position.set(ix,iy,iz); g.add(ice);
+    }
+    // Sedotan
+    const straw = M(C(0.04,0.04,2.8,10), new THREE.MeshStandardMaterial({color:0xd4a030,roughness:0.3}));
+    straw.position.set(0.4,0,0); straw.rotation.z=-0.1; g.add(straw);
+    const rim = M(T(0.92,0.028,10,64), mat.glass); rim.rotation.x=Math.PI/2; rim.position.y=1.0; g.add(rim);
+  }
+
+  /* ── TEH TARIK ACEH ── */
+  else if (sku === 'MNM-TRK-08') {
+    // Gelas tapered
+    const tPts = [[0.1,-1.1],[0.72,-1.12],[0.8,-0.8],[0.86,0.3],[0.88,0.85],[0.1,0.85]];
+    g.add(M(L(tPts,48), mat.glass));
+    // Teh (coklat kemerahan)
+    g.add(M(L([[0.08,-1.0],[0.68,-1.0],[0.76,0.3],[0.08,0.3]],48), mat.teh));
+    // Susu/foam atas
+    g.add(M(L([[0.08,0.3],[0.72,0.3],[0.78,0.6],[0.08,0.6]],48), mat.foam));
+    // Busa di permukaan
+    const buih = M(C(0.78,0.78,0.08,32), mat.foam); buih.position.y=0.64; g.add(buih);
+    const rim = M(T(0.88,0.025,10,64), mat.glass); rim.rotation.x=Math.PI/2; rim.position.y=0.86; g.add(rim);
+  }
+
+  /* ── MAKANAN: PISANG GORENG KEJU ── */
+  else if (sku === 'MKN-PSG-01') {
+    // Piring rotan/kayu bulat
+    const platePts = [[0.05,-0.05],[1.4,-0.05],[1.5,0.0],[1.45,0.08],[0.05,0.08]];
+    g.add(M(L(platePts,64), mat.wood));
+    // Pisang goreng (silinder terpotong, warna kuning keemasan)
+    const pisangMat = new THREE.MeshStandardMaterial({color:0xd4902a,roughness:0.6,metalness:0});
+    for (const [px,py,pz,ry] of [[0,0.08,0,0],[0.6,0.08,0.3,0.4],[-0.5,0.08,0.4,-0.3],[0.3,0.08,-0.5,0.6]]) {
+      const pis = new THREE.Group();
+      pis.add(M(C(0.25,0.22,0.6,16), pisangMat));
+      // Kerak
+      const kerak = M(C(0.26,0.23,0.62,16), new THREE.MeshStandardMaterial({color:0xb06820,roughness:0.8,metalness:0,transparent:true,opacity:0.5}));
+      pis.add(kerak);
+      pis.position.set(px,py,pz); pis.rotation.y=ry; pis.rotation.z=1.5; // rebahan
+      g.add(pis);
+    }
+    // Keju parut (titik-titik kuning di atas)
+    for (let i=0;i<8;i++) {
+      const kej = M(S(0.06,8,6), new THREE.MeshStandardMaterial({color:0xf0d060,roughness:0.9}));
+      kej.position.set((Math.random()-0.5)*1.4, 0.4, (Math.random()-0.5)*0.8); g.add(kej);
+    }
+  }
+
+  /* ── MAKANAN: KUE TIMPHAN ── */
+  else if (sku === 'MKN-TMP-02') {
+    // Piring
+    const platePts = [[0.05,-0.05],[1.35,-0.05],[1.45,0.0],[1.4,0.08],[0.05,0.08]];
+    g.add(M(L(platePts,64), mat.cream));
+    const timpRim = M(T(1.4,0.02,8,64), mat.gold);
+    timpRim.rotation.x = Math.PI/2;
+    g.add(timpRim);
+    // Timphan (kue lonjong gepeng, hijau daun pisang)
+    const timphanMat = new THREE.MeshStandardMaterial({color:0x4a8a40,roughness:0.7,metalness:0});
+    for (const [tx,tz,rot] of [[0,0,0],[0.6,0.3,0.3],[-0.5,0.4,-0.2],[0.2,-0.5,0.5]]) {
+      const t2 = new THREE.Group();
+      const tgeo = S(0.42,24,16); tgeo.scale(1.6,0.3,0.9);
+      t2.add(M(tgeo, timphanMat));
+      // Daun pisang tipis di bawah
+      const daunGeo = new THREE.BoxGeometry(0.9,0.02,0.5);
+      t2.add(M(daunGeo, new THREE.MeshStandardMaterial({color:0x2a6020,roughness:0.8})));
+      t2.position.set(tx,0.1,tz); t2.rotation.y=rot; g.add(t2);
+    }
+  }
+
+  /* ── MAKANAN: ROTI BAKAR ── */
+  else if (sku === 'MKN-ROB-03') {
+    // Piring putih
+    g.add(M(L([[0.05,-0.05],[1.4,-0.05],[1.5,0.0],[1.45,0.08],[0.05,0.08]],64), mat.cream));
+    const rotiRim = M(T(1.42,0.02,8,64), mat.gold);
+    rotiRim.rotation.x = Math.PI/2;
+    g.add(rotiRim);
+    // Roti bakar 2 iris
+    const rotiMat = new THREE.MeshStandardMaterial({color:0xd4a060,roughness:0.7,metalness:0});
+    const gosongMat = new THREE.MeshStandardMaterial({color:0x8a5020,roughness:0.9,metalness:0});
+    for (const [rx,rz,ry2] of [[-0.3,0,0.1],[0.3,0.2,-0.1]]) {
+      const roti = new THREE.Group();
+      roti.add(M(B(0.9,0.2,0.65), rotiMat));
+      // Garis bakar
+      for (let i=-2;i<=2;i++) {
+        const gb = M(B(0.92,0.01,0.05), gosongMat);
+        gb.position.set(0,0.1,i*0.12); roti.add(gb);
+      }
+      // Cokelat di atas (lapisan tipis)
+      const choc = M(B(0.86,0.03,0.6), new THREE.MeshStandardMaterial({color:0x2a1005,roughness:0.9}));
+      choc.position.y=0.115; roti.add(choc);
+      roti.position.set(rx,0.1,rz); roti.rotation.y=ry2; g.add(roti);
+    }
+  }
+
+  /* ── MAKANAN: MIE ACEH GORENG ── */
+  else if (sku === 'MKN-MIE-04') {
+    // Piring
+    const platePts = [[0.05,-0.05],[1.5,-0.05],[1.6,0.0],[1.55,0.1],[0.9,0.15],[0.05,0.15]];
+    g.add(M(L(platePts,64), mat.cream));
+    const mieRim = M(T(1.52,0.025,8,80), mat.gold);
+    mieRim.rotation.x = Math.PI/2; mieRim.position.y = 0.02;
+    g.add(mieRim);
+    // Mie (banyak garis melengkung)
+    const mieMat = new THREE.MeshStandardMaterial({color:0xe0a040,roughness:0.8,metalness:0});
+    for (let i=0;i<12;i++) {
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3((Math.random()-0.5)*1.6, 0.08, (Math.random()-0.5)*0.8),
+        new THREE.Vector3((Math.random()-0.5)*1.6, 0.14, (Math.random()-0.5)*0.8),
+        new THREE.Vector3((Math.random()-0.5)*1.6, 0.08, (Math.random()-0.5)*0.8),
+      ]);
+      g.add(M(new THREE.TubeGeometry(curve,20,0.025,6,false), mieMat));
+    }
+    // Topping: irisan cabai merah
+    for (let i=0;i<5;i++) {
+      const cab = M(C(0.06,0.04,0.2,8), new THREE.MeshStandardMaterial({color:0xcc2020,roughness:0.8}));
+      cab.position.set((Math.random()-0.5)*1.2,0.22,(Math.random()-0.5)*0.6);
+      cab.rotation.z=Math.random()*Math.PI; g.add(cab);
+    }
+    // Irisan bawang
+    for (let i=0;i<4;i++) {
+      const baw = M(S(0.07,8,6), new THREE.MeshStandardMaterial({color:0xe8e8d0,roughness:0.9}));
+      baw.position.set((Math.random()-0.5)*1.2,0.24,(Math.random()-0.5)*0.6); g.add(baw);
+    }
+  }
+
+  /* ── ALAT: DRIPPER V60 KERAMIK ── */
+  else if (sku === 'ALT-V60-01') {
+    // V60 keramik putih premium
+    const ceramicWhite = new THREE.MeshStandardMaterial({color:0xf0ece8,roughness:0.15,metalness:0.0});
+    const v60Pts = [];
+    for(let i=0;i<=24;i++){const t=i/24;v60Pts.push([t*1.5+0.08,0.9-t*1.8]);}
+    g.add(M(L(v60Pts,48), ceramicWhite));
+    // Ring bibir putih premium
+    const topRing = M(T(1.58,0.07,14,72), ceramicWhite);
+    topRing.rotation.x=Math.PI/2; topRing.position.y=0.9; g.add(topRing);
+    // Handle tab kiri-kanan
+    for (const [sx] of [[-1],[1]]) {
+      const tab = M(B(0.3,0.15,0.14), ceramicWhite);
+      tab.position.set(sx*1.68,0.9,0); g.add(tab);
+    }
+    // Rusuk dalam (8 buah)
+    for(let i=0;i<8;i++){
+      const angle=(i/8)*Math.PI*2;
+      const rib = M(B(0.02,1.5,0.02), ceramicWhite);
+      rib.position.set(Math.cos(angle)*0.6,0,Math.sin(angle)*0.6);
+      rib.rotation.y=-angle; rib.rotation.z=-0.52; g.add(rib);
+    }
+    // Leher + ring gold
+    const neck = M(C(0.14,0.1,0.5,24), ceramicWhite); neck.position.y=-1.1; g.add(neck);
+    const neckRing = M(T(0.14,0.025,10,36), mat.gold); neckRing.rotation.x=Math.PI/2; neckRing.position.y=-0.9; g.add(neckRing);
+    // Filter kertas
+    g.add(M(L([[0.07,0.8],[0.32,0.6],[0.72,0.15],[1.08,-0.35],[1.35,-0.78]],48), new THREE.MeshStandardMaterial({color:0xf5ead0,roughness:0.9,transparent:true,opacity:0.85})));
+  }
+
+  /* ── ALAT: TUMBLER ── */
+  else if (sku === 'ALT-TMB-02') {
+    // Tumbler stainless double wall
+    const tumblerPts = [[0.05,-1.3],[0.7,-1.32],[0.78,-1.2],[0.82,-0.5],[0.84,0.6],[0.78,1.0],[0.6,1.1],[0.05,1.1]];
+    g.add(M(L(tumblerPts,56), mat.stainless));
+    // Tutup
+    const lidPts = [[0.05,1.08],[0.6,1.08],[0.65,1.15],[0.6,1.25],[0.1,1.25],[0.05,1.2]];
+    g.add(M(L(lidPts,48), new THREE.MeshStandardMaterial({color:0x1c1c1c,roughness:0.3,metalness:0.8})));
+    // Ring gold di badan
+    for (const y of [-0.4,0.3,0.7]) {
+      const ring = M(T(0.84,0.025,10,64), mat.gold);
+      ring.rotation.x=Math.PI/2; ring.position.y=y; g.add(ring);
+    }
+    // Branding text simulasi (3 bar di badan)
+    for (const [y,w] of [[0.0,0.6],[0.08,0.4],[0.16,0.5]]) {
+      const bar = M(B(w,0.018,0.86), new THREE.MeshStandardMaterial({color:0xd4a84b,roughness:0.3,metalness:0.8}));
+      bar.position.y=y; g.add(bar);
+    }
+    // Alas
+    const base = M(L([[0.05,-1.3],[0.68,-1.3],[0.7,-1.38],[0.05,-1.38]],48), mat.stainless); g.add(base);
+    const baseRing = M(T(0.7,0.02,10,64), mat.gold); baseRing.rotation.x=Math.PI/2; baseRing.position.y=-1.3; g.add(baseRing);
+  }
+
+  /* ── ALAT: FILTER KERTAS ── */
+  else if (sku === 'ALT-FLT-03') {
+    // Kotak kemasan filter
+    const boxMat = new THREE.MeshStandardMaterial({color:0xf0ece0,roughness:0.7,metalness:0});
+    g.add(M(B(1.4,1.8,0.9), boxMat));
+    // Label
+    const lbl = M(new THREE.PlaneGeometry(1.2,0.8), mat.cream);
+    lbl.position.set(0,0.1,0.46); g.add(lbl);
+    const logoRing = M(T(0.35,0.015,8,32), mat.gold);
+    logoRing.rotation.x = Math.PI/2; logoRing.position.set(0,0.1,0.47);
+    g.add(logoRing);
+    // Baris teks (simulasi)
+    for (const [y,w] of [[0.0,0.7],[-0.12,0.5],[-0.24,0.6]]) {
+      const bar = M(B(w,0.02,0.01), mat.gold); bar.position.set(0,y,0.471); g.add(bar);
+    }
+    // Filter kertas sedikit keluar dari kotak
+    for (let i=0;i<3;i++) {
+      const filt = M(L([[0.05,0.0],[0.6,0.0],[0.6,0.5],[0.05,0.5]],32), new THREE.MeshStandardMaterial({color:0xf5ead0,roughness:0.9}));
+      filt.position.set(0.5+i*0.04,0.9,0); filt.rotation.z=0.3-i*0.05; g.add(filt);
+    }
+  }
+
+  /* ── FALLBACK ── */
+  else {
+    // Kantong kemasan generik
+    const bagShape = new THREE.Shape();
+    bagShape.moveTo(-0.75,-1.1); bagShape.lineTo(-0.78,-0.3);
+    bagShape.bezierCurveTo(-0.80,0.4,-0.72,0.9,-0.60,1.05);
+    bagShape.lineTo(0.60,1.05); bagShape.bezierCurveTo(0.72,0.9,0.80,0.4,0.78,-0.3);
+    bagShape.lineTo(0.75,-1.1); bagShape.closePath();
+    g.add(M(new THREE.ExtrudeGeometry(bagShape,{depth:0.52,bevelEnabled:true,bevelSize:0.025,bevelThickness:0.02,bevelSegments:2}), mat.dark));
+    const seal = M(B(1.52,0.22,0.52), new THREE.MeshStandardMaterial({color:0x2a1e10,roughness:0.3,metalness:0.5}));
+    seal.position.y=1.05; g.add(seal);
+    const sealL = M(B(1.55,0.03,0.56), mat.gold); sealL.position.y=0.945; g.add(sealL);
+  }
+
+  /* ─── Setup pivot + sparks ─── */
+  const pivot = new THREE.Group();
+  pivot.add(g);
+  scene.add(pivot);
+
+  const sparkN=24; const spGeo=new THREE.BufferGeometry();
+  const spPos=new Float32Array(sparkN*3); const spPh=[];
+  for(let i=0;i<sparkN;i++){
+    const r=2.0+Math.random()*0.5, th=Math.random()*Math.PI*2, ph2=Math.acos(2*Math.random()-1);
+    spPos[i*3]=r*Math.sin(ph2)*Math.cos(th); spPos[i*3+1]=r*Math.cos(ph2); spPos[i*3+2]=r*Math.sin(ph2)*Math.sin(th);
+    spPh.push(Math.random()*Math.PI*2);
+  }
+  spGeo.setAttribute('position',new THREE.BufferAttribute(spPos,3));
+  const spMat=new THREE.PointsMaterial({color:0xf0c060,size:0.045,transparent:true,opacity:0.45,sizeAttenuation:true});
+  pivot.add(new THREE.Points(spGeo,spMat));
+
+  let t=0; const spArr=spGeo.attributes.position.array;
+  function loop(){
+    detail3dRaf=requestAnimationFrame(loop); t+=0.016;
+    pivot.rotation.y+=0.007;
+    pivot.rotation.x=Math.sin(t*0.18)*0.09;
+    for(let i=0;i<sparkN;i++){
+      const ph=spPh[i], r=2.0+Math.sin(t*0.8+ph)*0.3;
+      const th=(i/sparkN)*Math.PI*2+t*0.04+ph*0.1, ph2=Math.acos(Math.sin(t*0.3+ph));
+      spArr[i*3]=r*Math.sin(ph2)*Math.cos(th); spArr[i*3+1]=r*Math.cos(ph2); spArr[i*3+2]=r*Math.sin(ph2)*Math.sin(th);
+    }
+    spGeo.attributes.position.needsUpdate=true;
+    spMat.opacity=0.3+Math.sin(t*0.9)*0.12;
+    renderer.render(scene,camera);
+  }
+  loop();
+  document.getElementById('d-model-sw').style.display='none';
+}
+
+function stopDetail3D() {
+  if (detail3dRaf) { cancelAnimationFrame(detail3dRaf); detail3dRaf = null; }
+  if (detail3dRenderer) { detail3dRenderer.dispose(); detail3dRenderer = null; }
+}
+
+function switchDetailModel(key) {
+  /* Tidak dipakai lagi — model otomatis per kategori */
+}
+
+function closeDetail() {
+  document.getElementById('detail-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  stopDetail3D();
+}
+function closeDetailOutside(e) {
+  if (e.target === document.getElementById('detail-overlay')) closeDetail();
+}
+function addFromDetail() {
+  if (!detailProd) return;
+  addToCart(detailProd.id, detailProd.name, detailProd.price, detailProd.stock);
+  closeDetail();
+}
+
+/* ════ CART — SQLite-backed via /api/cart ════ */
+// Tidak ada sessionStorage. State cart di-fetch dari server.
+let _cart = { items: [], total: 0, count: 0 };
+
+async function _fetchCart() {
+  try {
+    const r = await fetch('/api/cart', { credentials: 'same-origin' });
+    if (r.ok) _cart = await r.json();
+  } catch (e) { console.error('Cart fetch error', e); }
+}
+
+function cartCount() { return _cart.count || 0; }
+function cartTotal() { return _cart.total || 0; }
+
+async function addToCart(product_id, name, price, stock, qty = 1) {
+  try {
+    const r = await fetch('/api/cart/add', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_id, qty }),
+      credentials: 'same-origin'
+    });
+    const d = await r.json();
+    if (!r.ok) { toast('Gagal: ' + (d.detail || 'Error'), 'err'); return; }
+    _cart = d.cart;
+    updateBadge();
+    toast(name + ' ditambahkan ke keranjang.', 'ok');
+  } catch { toast('Gagal terhubung server.', 'err'); }
+}
+
+function updateBadge() {
+  const n  = cartCount();
+  const fb = document.getElementById('fab-badge');
+  fb.textContent = n; fb.style.display = n > 0 ? 'flex' : 'none';
+  document.getElementById('cart-count').textContent = n + ' item';
+}
+
+async function openCart() {
+  await _fetchCart();
+  renderCart();
+  document.getElementById('cart-overlay').classList.add('open');
+  document.getElementById('cart-drawer').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeCart() {
+  document.getElementById('cart-overlay').classList.remove('open');
+  document.getElementById('cart-drawer').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function renderCart() {
+  const list  = document.getElementById('cart-list');
+  const empty = document.getElementById('cart-empty');
+  const foot  = document.getElementById('cart-foot');
+  const summ  = document.getElementById('cart-summary');
+  const items = _cart.items || [];
+  if (!items.length) {
+    list.innerHTML = ''; list.style.display = 'none';
+    empty.style.display = 'flex'; foot.style.display = 'none';
+    return;
+  }
+  empty.style.display = 'none';
+  list.style.display  = 'block';
+  foot.style.display  = 'flex';
+
+  list.innerHTML = items.map(it => `
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(200,168,106,0.07);">
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:12px;font-weight:600;color:#ede5d8;">${esc(it.name)}</div>
+        <div style="font-size:11px;color:#c8a86a;font-family:monospace;">Rp ${it.price.toLocaleString('id-ID')}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;">
+        <button onclick="cqty(${it.product_id},${it.qty - 1})" style="width:26px;height:26px;border:1px solid rgba(200,168,106,0.2);border-radius:5px;background:transparent;color:#9e9080;cursor:pointer;font-size:14px;">−</button>
+        <span style="width:24px;text-align:center;font-size:12px;font-weight:700;color:#ede5d8;">${it.qty}</span>
+        <button onclick="cqty(${it.product_id},${it.qty + 1})" style="width:26px;height:26px;border:1px solid rgba(200,168,106,0.2);border-radius:5px;background:transparent;color:#9e9080;cursor:pointer;font-size:14px;">+</button>
+      </div>
+      <span style="font-size:12px;font-weight:700;color:#c8a86a;width:76px;text-align:right;flex-shrink:0;">Rp ${it.subtotal.toLocaleString('id-ID')}</span>
+      <button onclick="rm(${it.product_id})" style="color:#9e9080;background:none;border:none;cursor:pointer;font-size:17px;line-height:1;">✕</button>
+    </div>`).join('');
+
+  summ.innerHTML = items.map(it =>
+    `<div style="display:flex;justify-content:space-between;padding:2px 0;">
+       <span>${esc(it.name)} ×${it.qty}</span>
+       <span style="color:#ede5d8;font-family:monospace;margin-left:8px;">Rp ${it.subtotal.toLocaleString('id-ID')}</span>
+     </div>`).join('');
+  document.getElementById('cart-total').textContent = 'Rp ' + cartTotal().toLocaleString('id-ID');
+}
+
+async function cqty(product_id, new_qty) {
+  try {
+    const r = await fetch('/api/cart/update', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_id, qty: new_qty }),
+      credentials: 'same-origin'
+    });
+    if (r.ok) { _cart = await r.json(); updateBadge(); renderCart(); }
+    else { const d = await r.json(); toast(d.detail || 'Error', 'err'); }
+  } catch { toast('Gagal terhubung server.', 'err'); }
+}
+
+async function rm(product_id) {
+  try {
+    const r = await fetch('/api/cart/item/' + product_id, {
+      method: 'DELETE', credentials: 'same-origin'
+    });
+    if (r.ok) { _cart = await r.json(); updateBadge(); renderCart(); }
+  } catch { toast('Gagal menghapus item.', 'err'); }
+}
+
+async function submitCheckout() {
+  const name = document.getElementById('co-name').value.trim();
+  const err  = document.getElementById('co-err');
+  const btn  = document.getElementById('co-btn');
+  if (name.length < 2) { err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  btn.disabled = true;
+  btn.innerHTML = '<span style="font-size:14px;">⏳</span> Memproses...';
+  try {
+    const r = await fetch('/api/cart/checkout', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ customer_name: name }),
+      credentials: 'same-origin'
+    });
+    const d = await r.json();
+    if (!r.ok) { toast('Gagal: ' + (d.detail || 'Error'), 'err'); return; }
+    _cart = { items: [], total: 0, count: 0 };
+    updateBadge(); closeCart();
+    document.getElementById('suc-msg').textContent =
+      `Pesanan #${d.order_id} atas nama ${d.customer_name}. Total: Rp ${d.total.toLocaleString('id-ID')}`;
+    document.getElementById('suc-items').innerHTML =
+      d.items.map(it => `<div>${esc(it.name)} ×${it.qty} — Rp ${(it.unit_price * it.qty).toLocaleString('id-ID')}</div>`).join('');
+    document.getElementById('suc-modal').classList.add('open');
+  } catch { toast('Gagal terhubung server.', 'err'); }
+  finally {
+    btn.disabled = false;
+    btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px;">check_circle</span>Konfirmasi & Pesan';
+  }
+}
+function closeSuc() {
+  document.getElementById('suc-modal').classList.remove('open');
+  window.location.reload();
+}
+
+// Init: load cart dari server saat halaman dimuat
+_fetchCart().then(() => updateBadge());
+
+/* ════ FILTER / SEARCH ════ */
+function gotoFilter(cat) {
+  const url = new URL(window.location);
+  url.searchParams.set('category', cat);
+  url.searchParams.delete('q');
+  window.location.href = url.toString();
+}
+function openSearch()  { document.getElementById('search-modal').classList.add('open'); setTimeout(() => document.getElementById('search-inp').focus(), 100); }
+function closeSearch() { document.getElementById('search-modal').classList.remove('open'); }
+function doSearch() {
+  const q = document.getElementById('search-inp').value.trim();
+  const url = new URL(window.location);
+  url.searchParams.set('q', q);
+  url.searchParams.set('category', 'Semua');
+  window.location.href = url.toString();
+}
+document.getElementById('search-inp').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+
+/* ════ TOAST ════ */
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toast(msg, type = 'ok') {
+  document.querySelector('.g-toast')?.remove();
+  const col = { ok:'background:#166534;color:#bbf7d0;border:1px solid #15803d;', warn:'background:#78350f;color:#fef3c7;border:1px solid #92400e;', err:'background:#7f1d1d;color:#fee2e2;border:1px solid #991b1b;' };
+  const t = document.createElement('div');
+  t.className = 'g-toast';
+  t.style.cssText = col[type] || col.ok;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.3s'; setTimeout(() => t.remove(), 300); }, 2800);
+}
+
+/* ════ INIT ════ */
+updateBadge();
+applyLayout(false); // Pasang posisi awal tanpa animasi
+</script>
+{% endblock %}

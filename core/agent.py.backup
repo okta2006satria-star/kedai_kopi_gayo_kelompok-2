@@ -1,0 +1,158 @@
+"""Agen pemesanan. Tidak mengimpor streamlit.
+
+Gerbang konfirmasi dijaga oleh kode, bukan oleh prompt:
+  - create_order dari model hanya menyiapkan draft (session.pending).
+  - Penulisan ke database hanya terjadi di Agent.confirm(), dipicu tombol 'Ya' atau balasan 'ya'.
+"""
+import re
+import time
+import uuid
+from dataclasses import dataclass, field
+
+from . import config, tools
+from .prompts import SYSTEM_PROMPT
+from .security import clean_text, sanitize_reply
+from .tool_specs import ALLOWED_TOOLS
+
+AFFIRM = re.compile(r"^\s*(ya|iya|iyaa|yup|yap|yes|y|oke|ok|okay|siap|yakin|konfirmasi|lanjut(kan)?|betul|benar|setuju|gas|baik|boleh|deal)\b[\s.!]*(pesan|saja|aja|dong|deh)?[\s.!]*$", re.I)
+CANCEL = re.compile(r"^\s*(tidak|nggak|ngga|ga|gak|batal(kan)?|cancel|no|jangan)\b.{0,25}$", re.I)
+
+
+@dataclass
+class Session:
+    id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
+    history: list = field(default_factory=list)
+    pending: dict | None = None
+    msg_count: int = 0
+    orders_made: int = 0
+    last_ts: float = 0.0
+
+
+@dataclass
+class AgentReply:
+    text: str
+    tool_calls: list = field(default_factory=list)   # [{"name","args","ok"}]
+    pending: dict | None = None
+    order: dict | None = None
+
+
+def _plain(x):
+    if isinstance(x, dict):
+        return {str(k): _plain(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_plain(v) for v in x]
+    return x
+
+
+class Agent:
+    def __init__(self, llm, db_path=None, system_prompt: str = SYSTEM_PROMPT):
+        self.llm = llm
+        self.db_path = db_path
+        self.system = system_prompt
+
+    # ---------- eksekusi tool ----------
+    def _run_tool(self, session: Session, name: str, args: dict) -> dict:
+        if name not in ALLOWED_TOOLS:
+            result = {"error": "Tool tidak tersedia"}
+            tools.log_tool(session.id, name[:40], {}, result, self.db_path)
+            return result
+        args = _plain(args or {})
+        try:
+            if name == "search_products":
+                result = tools.search_products(str(args.get("query", "")), str(args.get("category", "")), self.db_path)
+            elif name == "check_stock":
+                result = tools.check_stock(args.get("product_id"), str(args.get("product_name", "")), self.db_path)
+            else:  # create_order -> hanya draft
+                if session.orders_made >= config.MAX_ORDERS_PER_SESSION:
+                    result = {"error": "Batas pesanan per sesi tercapai"}
+                else:
+                    draft = tools.validate_order(args.get("customer_name", ""), args.get("items"), self.db_path)
+                    if "error" in draft:
+                        result = draft
+                    else:
+                        session.pending = draft
+                        result = {"status": "awaiting_user_confirmation", "draft": draft,
+                                  "instruction": "Pesanan BELUM tersimpan. Tampilkan ringkasan dan minta pelanggan menjawab 'ya' atau 'batal'."}
+        except Exception:
+            result = {"error": "Terjadi kesalahan saat memproses permintaan"}
+        tools.log_tool(session.id, name, args, result, self.db_path)
+        return result
+
+    # ---------- konfirmasi (satu-satunya jalur tulis) ----------
+    def confirm(self, session: Session, order_session_id: str = None) -> AgentReply:
+        draft = session.pending
+        if not draft:
+            return AgentReply("Belum ada pesanan yang menunggu konfirmasi.")
+        if session.orders_made >= config.MAX_ORDERS_PER_SESSION:
+            session.pending = None
+            return AgentReply("Batas pesanan per sesi tercapai.")
+        # Pakai order_session_id (customer cookie sid) jika diberikan,
+        # fallback ke session.id (chat_sid) untuk backward compat
+        commit_sid = order_session_id or session.id
+        res = tools.commit_order(commit_sid, draft, self.db_path)
+        session.pending = None
+        tools.log_tool(session.id, "create_order", {"customer_name": draft["customer_name"], "confirmed": True}, res, self.db_path)
+        if "error" in res:
+            text = f"Maaf, pesanan gagal disimpan: {res['error']}. Coba kurangi jumlah atau pilih produk lain."
+            ok = False
+        else:
+            session.orders_made += 1
+            text = (f"Pesanan #{res['order_id']} atas nama {res['customer_name']} tercatat. "
+                    f"Total Rp{res['total']:,}. Pemilik kedai sudah bisa melihatnya.").replace(",", ".")
+            ok = True
+        session.history.append({"role": "user", "text": "ya"})
+        session.history.append({"role": "model", "text": text})
+        return AgentReply(text, [{"name": "create_order", "args": {"confirmed": True}, "ok": ok}], None, res if ok else None)
+
+    def cancel(self, session: Session) -> AgentReply:
+        session.pending = None
+        text = "Pesanan dibatalkan. Tidak ada yang disimpan."
+        session.history.append({"role": "user", "text": "batal"})
+        session.history.append({"role": "model", "text": text})
+        return AgentReply(text)
+
+    # ---------- percakapan ----------
+    def chat(self, session: Session, user_text: str, order_session_id: str = None) -> AgentReply:
+        text = clean_text(user_text or "", config.MAX_MESSAGE_CHARS)
+        if not text:
+            return AgentReply("Silakan tulis pesanmu.")
+        if len(str(user_text)) > config.MAX_MESSAGE_CHARS * 4:
+            return AgentReply(f"Pesan terlalu panjang. Maksimal {config.MAX_MESSAGE_CHARS} karakter.")
+        now = time.monotonic()
+        if session.msg_count and now - session.last_ts < config.MIN_SECONDS_BETWEEN_MESSAGES:
+            return AgentReply("Pelan-pelan ya, tunggu sebentar sebelum mengirim lagi.")
+        if session.msg_count >= config.MAX_MESSAGES_PER_SESSION:
+            return AgentReply("Batas percakapan sesi ini tercapai. Muat ulang halaman untuk mulai lagi.")
+        session.last_ts = now
+        session.msg_count += 1
+
+        if session.pending and AFFIRM.match(text):
+            return self.confirm(session, order_session_id=order_session_id)
+        if session.pending and CANCEL.match(text):
+            return self.cancel(session)
+        session.pending = None  # pesan lain berarti draft lama tidak berlaku
+
+        start = len(session.history)
+        session.history.append({"role": "user", "text": text})
+        calls_log: list = []
+        try:
+            for _ in range(config.MAX_TOOL_ROUNDS):
+                resp = self.llm.generate(session.history, self.system)
+                if not resp.calls:
+                    final = sanitize_reply(resp.text) or "Maaf, bisa diulang? Aku bisa bantu menu, stok, dan pesanan."
+                    session.history.append({"role": "model", "text": final, "raw": resp.raw})
+                    return AgentReply(final, calls_log, session.pending)
+                session.history.append({"role": "model", "text": resp.text, "calls": resp.calls, "raw": resp.raw})
+                for c in resp.calls:
+                    result = self._run_tool(session, c["name"], c["args"])
+                    calls_log.append({"name": c["name"], "args": _plain(c["args"]), "ok": "error" not in result})
+                    session.history.append({"role": "tool", "name": c["name"], "response": result})
+            final = "Maaf, permintaanmu terlalu rumit. Coba satu langkah dulu, misalnya lihat menu."
+        except Exception as exc:
+            import traceback, logging
+            logging.getLogger("agent").error("LLM error: %s\n%s", exc, traceback.format_exc())
+            final = "Maaf, layanan AI sedang bermasalah. Coba lagi sebentar."
+        del session.history[start:]  # buang giliran yang setengah jadi supaya riwayat tetap valid
+        session.history.append({"role": "user", "text": text})
+        session.history.append({"role": "model", "text": final})
+        return AgentReply(final, calls_log, session.pending)

@@ -1,0 +1,975 @@
+{% extends "base.html" %}
+{% block title %}Katalog — Kedai Kopi Gayo{% endblock %}
+
+{% block head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@200..800&display=swap" rel="stylesheet">
+<style>
+/* ═══ TOKENS & RESET ═══ */
+:root{
+  --sand:#CAC2B6;--panel:#E4E1E2;--pack:#D2CFCC;--ink:#2E3754;
+  --brick:#874839;--pill:#252934;--button:#E7E4E4;
+  --shadow-c:rgba(67,55,42,.34);--shadow-m:rgba(67,55,42,.14);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--sand);color:var(--ink)}
+button{border:0;padding:0;background:none;font:inherit;color:inherit;cursor:pointer}
+svg{display:block}
+*{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--brick);outline-offset:3px}
+
+/* ═══ LAYOUT SYSTEM ═══ */
+#app{position:fixed;inset:0;display:grid;isolation:isolate}
+/* Wide (default): aspect > 1.15, height > 500 or width < 541 */
+@media (min-aspect-ratio:115/100) and (min-height:501px), (max-width:540px){
+  :root{--u:min(100vw/1440,100dvh/900)}
+  #app{grid-template-columns:max(250px,340*var(--u)) 1fr}
+  .panel{--pad:max(16px,25*var(--u))}
+}
+/* Short landscape */
+@media (min-aspect-ratio:115/100) and (max-height:500px) and (min-width:541px){
+  :root{--u:min(100vw/1440,100dvh/900)}
+  #app{grid-template-columns:clamp(196px,32vw,300px) 1fr}
+  .panel{--pad:14px}
+}
+/* Stacked */
+@media (max-aspect-ratio:115/100), (max-width:540px){
+  :root{--u:min(100vw/760,100dvh/1100)}
+  #app{grid-template-rows:58fr 42fr}
+  .panel{--pad:max(16px,3.5vw)}
+}
+
+/* ═══ STAGE ═══ */
+.stage{
+  position:relative;overflow:hidden;isolation:isolate;
+  background:var(--sand);cursor:grab;
+  touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;
+}
+.stage.dragging,.stage.dragging *{cursor:grabbing}
+.plate{
+  position:absolute;inset:-32px;z-index:0;
+  background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect fill="%23b8a68d"/></svg>') center/cover;
+  filter:blur(14px);pointer-events:none;
+}
+.header{
+  position:absolute;top:0;left:0;right:0;z-index:30;
+  display:flex;justify-content:space-between;align-items:center;
+  pointer-events:none;
+}
+@media (min-aspect-ratio:115/100) and (min-height:501px), (max-width:540px){
+  .header{height:max(52px,92*var(--u));padding:0 max(16px,35*var(--u)) 0 22*var(--u)}
+}
+@media (min-aspect-ratio:115/100) and (max-height:500px) and (min-width:541px){
+  .header{height:48px;padding:0 16px 0 8px}
+}
+@media (max-aspect-ratio:115/100), (max-width:540px){
+  .header{height:max(54px,82*var(--u));padding:0 calc(var(--pad) - 8px) 0 var(--pad)}
+}
+.wordmark{
+  font-weight:700;letter-spacing:.19em;line-height:1;
+  pointer-events:all;
+}
+@media (min-aspect-ratio:115/100) and (min-height:501px), (max-width:540px){
+  .wordmark{font-size:max(16px,25*var(--u))}
+}
+@media (min-aspect-ratio:115/100) and (max-height:500px) and (min-width:541px){
+  .wordmark{font-size:max(16px,25*var(--u))}
+}
+@media (max-aspect-ratio:115/100), (max-width:540px){
+  .wordmark{font-size:max(17px,26*var(--u))}
+}
+.tools{display:flex;gap:5*var(--u);pointer-events:all}
+.tool{
+  width:max(36px,44*var(--u));height:max(36px,44*var(--u));
+  display:grid;place-items:center;position:relative;
+}
+.tool svg{width:max(19px,24*var(--u));height:max(19px,24*var(--u))}
+.badge{
+  position:absolute;top:0;right:0;
+  min-width:18px;height:18px;padding:0 4px;border-radius:9px;
+  background:var(--brick);color:#fff;
+  font:700 11px/18px Manrope,sans-serif;text-align:center;
+  display:none;
+}
+.badge.show{display:block}
+
+.intro{position:absolute;z-index:1;pointer-events:none}
+@media (min-aspect-ratio:115/100) and (min-height:501px), (max-width:540px){
+  .intro{left:max(16px,35*var(--u));top:max(50px,100*var(--u))}
+  .intro h1{font-size:max(34px,95*var(--u))}
+  .intro p{font-size:max(12px,22*var(--u))}
+}
+@media (min-aspect-ratio:115/100) and (max-height:500px) and (min-width:541px){
+  .intro{left:16px;top:44px}
+  .intro h1{font-size:max(30px,9.2vh)}
+  .intro p{font-size:max(12px,22*var(--u))}
+}
+@media (max-aspect-ratio:115/100), (max-width:540px){
+  .intro{left:var(--pad);top:max(52px,82*var(--u))}
+  .intro h1{font-size:max(40px,78*var(--u))}
+  .intro p{font-size:max(12px,20*var(--u))}
+}
+.intro h1{
+  font-family:'Instrument Serif',serif;font-weight:400;
+  line-height:1.05;letter-spacing:-.037em;word-spacing:.035em;
+  white-space:nowrap;
+}
+.intro h1 em{font-style:italic}
+.intro p{
+  font-weight:400;line-height:1.35;margin-top:-7*var(--u);
+  white-space:nowrap;
+}
+
+.looks{position:absolute;inset:0;z-index:2;pointer-events:none}
+.look{
+  position:absolute;left:0;top:0;
+  transform-origin:0 0;will-change:transform,opacity;
+  visibility:hidden;
+}
+.look.ready{visibility:visible}
+.look-shadow{
+  position:absolute;bottom:0;height:9%;
+  transform:translateY(50%);
+  background:radial-gradient(closest-side,var(--shadow-c),var(--shadow-m) 48%,transparent);
+}
+.look canvas{display:block;position:relative;width:100%;height:100%}
+
+.slots{position:absolute;inset:0;z-index:20;pointer-events:none}
+.slot-btn{
+  position:absolute;cursor:pointer;pointer-events:all;
+  background:transparent;border:0;
+  outline-offset:-3px;border-radius:12px;
+}
+.pill{
+  position:absolute;z-index:25;pointer-events:none;
+  background:var(--pill);color:#fff;
+  font:600 max(11px,13*var(--u)) Manrope,sans-serif;
+  height:max(22px,28*var(--u));line-height:max(22px,28*var(--u));
+  padding:0 max(9px,14*var(--u));border-radius:999px;
+  white-space:nowrap;
+  opacity:0;transform:scaleY(.35);
+  transition:opacity .15s,transform .15s;
+}
+.pill.show{opacity:1;transform:scaleY(1)}
+
+/* ═══ PANEL ═══ */
+.panel{
+  position:relative;background:var(--panel);min-height:0;
+}
+.panel-scroll{
+  height:100%;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-width:none;-ms-overflow-style:none;
+}
+.panel-scroll::-webkit-scrollbar{display:none}
+.panel-inner{padding:var(--pad)}
+@media (min-aspect-ratio:115/100) and (min-height:501px), (max-width:540px){
+  .panel-inner{padding-top:max(18px,44*var(--u));padding-bottom:max(20px,30*var(--u))}
+  .panel-inner{padding-right:calc(var(--pad) - 1px)}
+}
+@media (min-aspect-ratio:115/100) and (max-height:500px) and (min-width:541px){
+  .panel-inner{padding-top:12px;padding-bottom:12px;padding-right:calc(var(--pad) - 1px)}
+}
+@media (max-aspect-ratio:115/100), (max-width:540px){
+  .panel-inner{padding-top:max(12px,20*var(--u));padding-bottom:max(12px,20*var(--u));padding-right:calc(var(--pad) - 1px)}
+}
+
+.heading-row{
+  display:flex;justify-content:space-between;align-items:baseline;
+  gap:10px;
+}
+@media (min-aspect-ratio:115/100) and (min-height:501px), (max-width:540px){
+  .heading-row{height:max(34px,52*var(--u));margin-bottom:11*var(--u)}
+  .heading-row h2{font-size:max(25px,42*var(--u))}
+  .heading-row .count{font-size:max(11px,13*var(--u))}
+}
+@media (min-aspect-ratio:115/100) and (max-height:500px) and (min-width:541px){
+  .heading-row{margin-bottom:8px}
+  .heading-row h2{font-size:24px}
+  .heading-row .count{font-size:11px}
+}
+@media (max-aspect-ratio:115/100), (max-width:540px){
+  .heading-row{margin-bottom:max(10px,14*var(--u))}
+  .heading-row h2{font-size:max(25px,38*var(--u))}
+  .heading-row .count{font-size:max(11px,13*var(--u))}
+}
+.heading-row h2{
+  font-family:'Instrument Serif',serif;font-weight:400;
+  line-height:1.15;white-space:nowrap;
+}
+.heading-row .count{
+  font-weight:400;letter-spacing:.14em;white-space:nowrap;
+}
+
+.cards{display:flex;flex-direction:column}
+@media (min-aspect-ratio:115/100) and (min-height:501px), (max-width:540px){
+  .cards{gap:30*var(--u)}
+}
+@media (min-aspect-ratio:115/100) and (max-height:500px) and (min-width:541px){
+  .cards{gap:16px}
+}
+@media (max-aspect-ratio:115/100), (max-width:540px){
+  .cards{gap:10px}
+}
+
+/* Card wide/short */
+@media (min-aspect-ratio:115/100){
+  .card{display:flex;flex-direction:column}
+  .packshot{
+    width:100%;background:var(--pack);
+    border-radius:max(10px,14*var(--u));overflow:hidden;
+    position:relative;
+  }
+  .card-text{padding:max(9px,15*var(--u)) 1px 0}
+  .card-name{font-size:max(13px,17*var(--u));font-weight:700;line-height:1.35}
+  .card-desc{font-size:max(11px,13.5*var(--u));font-weight:400;line-height:1.4;margin-top:max(2px,4*var(--u))}
+  .card-price{font-size:max(12px,16*var(--u));font-weight:700;line-height:1.3;margin-top:max(5px,11*var(--u))}
+  .plus{
+    position:absolute;bottom:max(8px,11*var(--u));right:max(8px,11*var(--u));
+    width:max(28px,38*var(--u));height:max(28px,38*var(--u));
+    border-radius:50%;background:var(--button);
+    display:grid;place-items:center;
+  }
+}
+@media (min-aspect-ratio:115/100) and (min-height:501px), (max-width:540px){
+  .packshot{height:max(190px,443*var(--u))}
+}
+@media (min-aspect-ratio:115/100) and (max-height:500px) and (min-width:541px){
+  .packshot{height:max(150px,46vh)}
+}
+
+/* Card stacked */
+@media (max-aspect-ratio:115/100), (max-width:540px){
+  .card{display:flex;flex-direction:row;align-items:center;gap:max(12px,18*var(--u))}
+  .packshot{
+    width:max(92px,150*var(--u));height:max(92px,150*var(--u));
+    flex-shrink:0;background:var(--pack);
+    border-radius:max(10px,14*var(--u));overflow:hidden;
+    position:relative;
+  }
+  .card-text{flex:1;padding:0 max(42px,56*var(--u)) 0 0;position:relative}
+  .card-name{font-size:max(14px,19*var(--u));font-weight:700;line-height:1.35}
+  .card-desc{font-size:max(11.5px,15*var(--u));font-weight:400;line-height:1.4;margin-top:max(2px,4*var(--u))}
+  .card-price{font-size:max(13px,17*var(--u));font-weight:700;line-height:1.3;margin-top:max(5px,11*var(--u))}
+  .plus{
+    position:absolute;right:0;top:50%;transform:translateY(-50%);
+    width:max(32px,42*var(--u));height:max(32px,42*var(--u));
+    border-radius:50%;background:var(--pack);
+    display:grid;place-items:center;
+  }
+}
+/* Stacked 2-col at 720+ */
+@media (max-aspect-ratio:115/100) and (min-width:720px), (max-width:540px) and (min-width:720px){
+  .cards{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;row-gap:16px}
+  .packshot{width:max(80px,104*var(--u));height:max(100px,134*var(--u))}
+  .card-text{padding-right:max(36px,44*var(--u))}
+  .card-name{font-size:max(13px,17*var(--u))}
+  .card-desc{font-size:max(11px,13.5*var(--u))}
+  .plus{width:max(30px,36*var(--u));height:max(30px,36*var(--u))}
+}
+
+.plus svg{width:12px;height:12px}
+.packshot-img{
+  width:100%;height:100%;
+  background-size:contain;background-repeat:no-repeat;background-position:center;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(0deg,transparent,#000 4%,#000 96%,transparent);
+  -webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(0deg,transparent,#000 4%,#000 96%,transparent);
+  mask-composite:intersect;
+}
+
+.scrollbar{
+  position:absolute;right:0;top:0;bottom:0;width:12px;
+  z-index:3;touch-action:none;display:none;
+}
+.scrollbar.show{display:block}
+.scrollbar-thumb{
+  position:absolute;right:0;width:5px;
+  background:var(--brick);border-radius:0;
+}
+
+.live{
+  position:absolute;width:1px;height:1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;
+}
+
+/* Opening animation */
+body.loading .wordmark,body.loading .intro h1 span,body.loading .intro p span,
+body.loading .heading-row h2 span,body.loading .count{visibility:hidden}
+.anim-text{
+  display:block;overflow:hidden;padding:0 .04em .03em 0;
+}
+.anim-text span{
+  display:inline-block;
+  animation:text-in .95s cubic-bezier(.2,.7,.2,1) backwards;
+}
+.wordmark.anim-text span{animation-delay:0ms}
+.intro h1 .anim-text span{animation-delay:75ms}
+.intro p .anim-text span{animation-delay:150ms}
+.heading-row h2 .anim-text span{animation-delay:225ms}
+.count{animation:text-in .95s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:300ms}
+@keyframes text-in{from{opacity:0;transform:translateY(45%)}}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="app">
+  <!-- STAGE -->
+  <section class="stage" id="stage" aria-label="Koleksi Kopi Gayo">
+    <div class="plate"></div>
+    
+    <header class="header">
+      <div class="wordmark anim-text"><span>KEDAI KOPI GAYO</span></div>
+      <div class="tools">
+        <button class="tool" aria-label="Cari">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="10.3" cy="10.3" r="7.6"/>
+            <line x1="16" y1="16" x2="22" y2="22"/>
+          </svg>
+        </button>
+        <button class="tool" aria-label="Keranjang, 0 item" id="bagBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+            <path d="M4.5 7.5h15l1.3 15H3.2z"/>
+            <path d="M8 10V5.8a4 4 0 0 1 8 0V10"/>
+          </svg>
+          <span class="badge" id="bagBadge">0</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="intro">
+      <h1 class="anim-text"><span>Koleksi <em>'26</em></span></h1>
+      <p class="anim-text"><span>Enam menu, langsung dari kebun</span></p>
+    </div>
+
+    <div class="looks" id="looks" aria-hidden="true"></div>
+    <div class="slots" id="slots"></div>
+    <div class="pill" id="pill"></div>
+  </section>
+
+  <!-- PANEL -->
+  <aside class="panel" aria-label="Produk lengkap">
+    <div class="panel-scroll" id="panelScroll">
+      <div class="panel-inner">
+        <div class="heading-row">
+          <h2 class="anim-text"><span>Produk lengkap</span></h2>
+          <span class="count" id="count">3 PRODUK</span>
+        </div>
+        <div class="cards" id="cards"></div>
+      </div>
+    </div>
+    <div class="scrollbar" id="scrollbar">
+      <div class="scrollbar-thumb" id="scrollbarThumb"></div>
+    </div>
+  </aside>
+</div>
+
+<div class="live" aria-live="polite" aria-atomic="true" id="live"></div>
+
+<script>
+(function(){
+'use strict';
+
+// ═══ DATA FROM BACKEND ═══
+const LOOKS = {{ looks|tojson }};
+const PRODUCTS_MAP = {{ products|tojson }};
+
+// ═══ STATE ═══
+let front = 0;
+let P = 0; // continuous position for wheel/drag
+let velocity = 0;
+let springTarget = 0;
+let springVelocity = 0;
+let bagCount = 0;
+let shownIndex = 0;
+let autoplayTimer = null;
+let isDragging = false;
+let isWheeling = false;
+let dragStart = {x:0, p:0};
+let lastMove = 0;
+let dragSamples = [];
+let hoveredSlot = -1;
+let pillX = 0, pillY = 0;
+
+// TARROW physics constants
+const SPRING_OMEGA = 8.5;
+const SPRING_DAMPING = 1;
+const DRAG_FRICTION = 0.015;
+const FLICK_MIN_VELOCITY = 0.3;
+
+// ═══ DOM ═══
+const app = document.getElementById('app');
+const stage = document.getElementById('stage');
+const looks = document.getElementById('looks');
+const slots = document.getElementById('slots');
+const pill = document.getElementById('pill');
+const panelScroll = document.getElementById('panelScroll');
+const cards = document.getElementById('cards');
+const count = document.getElementById('count');
+const bagBtn = document.getElementById('bagBtn');
+const bagBadge = document.getElementById('bagBadge');
+const scrollbar = document.getElementById('scrollbar');
+const scrollbarThumb = document.getElementById('scrollbarThumb');
+const live = document.getElementById('live');
+
+// ═══ INIT ═══
+function init(){
+  // Create 6 looks with canvas rendering
+  LOOKS.forEach((look,i)=>{
+    const el = document.createElement('div');
+    el.className = 'look';
+    el.dataset.index = i;
+    
+    const shadow = document.createElement('div');
+    shadow.className = 'look-shadow';
+    el.appendChild(shadow);
+    
+    const canvas = document.createElement('canvas');
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = 300 * dpr;
+    canvas.height = 400 * dpr;
+    canvas.style.width = '300px';
+    canvas.style.height = '400px';
+    
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    
+    // Gradient background based on coffee type
+    const gradients = [
+      ['#3d2817', '#6b4423'], // Espresso Classic - dark brown
+      ['#8b5a3c', '#c4a57b'], // Latte Premium - milky
+      ['#6b4423', '#a0785a'], // Cappuccino - medium
+      ['#4a2c1a', '#8b5a3c'], // Mocha - chocolate
+      ['#2d1810', '#5a3822'], // Americano - strong dark
+      ['#9d7a54', '#d4a574'], // Caramel - golden
+    ];
+    
+    const grad = ctx.createLinearGradient(0, 0, 0, 400);
+    grad.addColorStop(0, gradients[i][0]);
+    grad.addColorStop(1, gradients[i][1]);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 300, 400);
+    
+    // Add coffee cup illustration (simplified)
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.beginPath();
+    ctx.ellipse(150, 320, 50, 15, 0, 0, Math.PI * 2);
+    ctx.fill();
+    
+    ctx.fillRect(100, 180, 100, 140);
+    ctx.beginPath();
+    ctx.arc(100, 220, 40, Math.PI, Math.PI*1.5);
+    ctx.arc(200, 220, 40, Math.PI*1.5, Math.PI*2);
+    ctx.rect(100, 220, 100, 100);
+    ctx.fill();
+    
+    // Steam lines
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+    ctx.lineWidth = 2;
+    for(let j=0; j<3; j++){
+      ctx.beginPath();
+      ctx.moveTo(130 + j*20, 170);
+      ctx.quadraticCurveTo(125 + j*20, 150, 135 + j*20, 130);
+      ctx.stroke();
+    }
+    
+    // Name label
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 18px Manrope';
+    ctx.textAlign = 'center';
+    ctx.fillText(look.name, 150, 50);
+    
+    el.appendChild(canvas);
+    looks.appendChild(el);
+  });
+
+  // Create 5 slot buttons
+  for(let i=0;i<5;i++){
+    const btn = document.createElement('button');
+    btn.className = 'slot-btn';
+    btn.dataset.slot = i;
+    btn.setAttribute('aria-label', `Show ${LOOKS[i].name}`);
+    btn.addEventListener('click', ()=>clickSlot(i));
+    slots.appendChild(btn);
+  }
+
+  updateGeometry();
+  updatePanel();
+  updateSlotButtons();
+
+  // Mark ready
+  document.querySelectorAll('.look').forEach(l=>l.classList.add('ready'));
+  setTimeout(()=>{
+    document.body.classList.remove('loading');
+    startAutoplay();
+  },100);
+
+  // Events
+  window.addEventListener('resize', updateGeometry);
+  stage.addEventListener('wheel', onWheel, {passive:false});
+  stage.addEventListener('pointerdown', onPointerDown);
+  document.addEventListener('pointermove', onPointerMove);
+  document.addEventListener('pointerup', onPointerUp);
+  document.addEventListener('pointercancel', onPointerUp);
+  
+  scrollbar.addEventListener('pointerdown', onScrollbarDown);
+  panelScroll.addEventListener('wheel', onPanelWheel, {passive:false});
+  
+  requestAnimationFrame(loop);
+}
+
+// ═══ GEOMETRY ═══
+function updateGeometry(){
+  const W = stage.offsetWidth;
+  const H = stage.offsetHeight;
+  const aspect = W/H;
+  
+  // TARROW slot positions (normalized 0-1 relative to stage width)
+  const slotX = [0.818, 0.586, 0.368, 0.18, 0.027, -0.13];
+  const slotScale = [1, 0.8, 0.64, 0.55, 0.436, 0.38];
+  const slotOpacity = [1, 1, 0.97, 0.82, 0.5, 0];
+  
+  // Size calculation with title clearance
+  const S = Math.min(H*0.658, W*0.54);
+  const floor = H*0.838 - 0.3*(H*0.658 - S);
+  
+  // Fractional offset for smooth scrolling
+  const offset = P - front;
+  
+  document.querySelectorAll('.look').forEach((el,i)=>{
+    const idx = (i - front + 6) % 6;
+    const slot = Math.min(idx, 5);
+    
+    // Interpolate between slots for smooth motion
+    let finalX, finalScale, finalOpacity;
+    if(slot < 5){
+      const t = offset; // blend factor
+      finalX = slotX[slot] * W;
+      finalScale = slotScale[slot];
+      finalOpacity = slotOpacity[slot];
+    }else{
+      finalX = slotX[5] * W;
+      finalScale = slotScale[5];
+      finalOpacity = slotOpacity[5];
+    }
+    
+    const x = finalX - 150*finalScale;
+    const y = floor - 400*finalScale;
+    
+    // Add blur during motion
+    const motionBlur = Math.abs(springVelocity) * 1.8;
+    const blurAmount = Math.min(motionBlur, 12);
+    
+    el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${finalScale})`;
+    el.style.opacity = finalOpacity;
+    el.style.zIndex = 10 - slot;
+    el.style.filter = blurAmount > 0.5 ? `blur(${blurAmount}px)` : '';
+    
+    const shadow = el.querySelector('.look-shadow');
+    shadow.style.width = (1.2 * 300 * finalScale) + 'px';
+    shadow.style.left = (150*finalScale - 1.2*150*finalScale) / 2 + 'px';
+  });
+  
+  // Slot buttons
+  document.querySelectorAll('.slot-btn').forEach((btn,i)=>{
+    const x = slotX[i] * W;
+    const nextX = i<4 ? slotX[i+1]*W : 0;
+    const prevX = i>0 ? slotX[i-1]*W : W;
+    
+    btn.style.left = ((x+nextX)/2) + 'px';
+    btn.style.right = (W - (x+prevX)/2) + 'px';
+    btn.style.bottom = floor - slotScale[i]*S*0.061*i + 8 + 'px';
+    btn.style.top = Math.max(52, floor - slotScale[i]*S*1.16 - 8) + 'px';
+    
+    // Hover detection for pill
+    btn.onmouseenter = ()=>showPill(i);
+    btn.onmouseleave = ()=>hidePill();
+  });
+  
+  updateScrollbar();
+}
+
+function showPill(slot){
+  if(isDragging) return;
+  hoveredSlot = slot;
+  const idx = (front + slot) % 6;
+  const look = LOOKS[idx];
+  pill.textContent = look.name;
+  
+  const W = stage.offsetWidth;
+  const slotX = [0.818, 0.586, 0.368, 0.18, 0.027];
+  pillX = slotX[slot] * W;
+  pillY = stage.offsetHeight * 0.15;
+  
+  pill.style.left = pillX + 'px';
+  pill.style.top = pillY + 'px';
+  pill.style.transform = 'translate(-50%, 0)';
+  pill.classList.add('show');
+}
+
+function hidePill(){
+  hoveredSlot = -1;
+  pill.classList.remove('show');
+}
+
+// ═══ PANEL ═══
+function updatePanel(){
+  const look = LOOKS[shownIndex];
+  count.textContent = `${look.pieces.length} PRODUK`;
+  
+  cards.style.opacity = '0';
+  setTimeout(()=>{
+    cards.innerHTML = '';
+    look.pieces.forEach(pieceName=>{
+      const prod = PRODUCTS_MAP[pieceName];
+      if(!prod) return;
+      
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="packshot">
+          <div class="packshot-img" style="background:linear-gradient(135deg, #6b4423 0%, #d4a574 100%)"></div>
+          <button class="plus" aria-label="Add ${prod.name} to bag">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">
+              <line x1="6" y1="1" x2="6" y2="11"/>
+              <line x1="1" y1="6" x2="11" y2="6"/>
+            </svg>
+          </button>
+        </div>
+        <div class="card-text">
+          <div class="card-name">${prod.name}</div>
+          <div class="card-desc">${prod.description || ''}</div>
+          <div class="card-price">Rp ${formatPrice(prod.price)}</div>
+        </div>
+      `;
+      card.querySelector('.plus').addEventListener('click', ()=>addToBag(prod));
+      cards.appendChild(card);
+    });
+    
+    panelScroll.scrollTop = 0;
+    cards.style.opacity = '1';
+    updateScrollbar();
+  },40);
+}
+
+function formatPrice(price){
+  if(price === 0) return 'Gratis';
+  if(price < 1000) return price.toString();
+  return (price/1000).toFixed(0) + 'k';
+}
+
+function addToBag(prod){
+  bagCount++;
+  bagBadge.textContent = bagCount;
+  bagBadge.classList.add('show');
+  bagBtn.setAttribute('aria-label', `Keranjang, ${bagCount} item${bagCount>1?'s':''}`);
+  live.textContent = `${prod.name} ditambahkan`;
+}
+
+// ═══ SCROLLBAR ═══
+function updateScrollbar(){
+  const viewH = panelScroll.offsetHeight;
+  const contentH = panelScroll.scrollHeight;
+  if(contentH <= viewH){
+    scrollbar.classList.remove('show');
+    return;
+  }
+  scrollbar.classList.add('show');
+  const thumbH = Math.max(28, viewH*viewH/contentH);
+  scrollbarThumb.style.height = thumbH + 'px';
+  const scrollRange = contentH - viewH;
+  const thumbRange = viewH - thumbH;
+  scrollbarThumb.style.top = (panelScroll.scrollTop / scrollRange * thumbRange) + 'px';
+}
+
+function onScrollbarDown(e){
+  e.preventDefault();
+  const startY = e.clientY;
+  const startScroll = panelScroll.scrollTop;
+  const viewH = panelScroll.offsetHeight;
+  const contentH = panelScroll.scrollHeight;
+  
+  function move(e2){
+    const dy = e2.clientY - startY;
+    panelScroll.scrollTop = startScroll + dy * contentH / viewH;
+  }
+  function up(){
+    document.removeEventListener('pointermove', move);
+    document.removeEventListener('pointerup', up);
+  }
+  document.addEventListener('pointermove', move);
+  document.addEventListener('pointerup', up);
+}
+
+panelScroll.addEventListener('scroll', updateScrollbar);
+
+// ═══ SLOT BUTTONS ═══
+function updateSlotButtons(){
+  document.querySelectorAll('.slot-btn').forEach((btn,i)=>{
+    const idx = (front + i) % 6;
+    const look = LOOKS[idx];
+    if(i===0){
+      btn.setAttribute('aria-label', `${look.name}, menu saat ini`);
+    }else{
+      btn.setAttribute('aria-label', `Tampilkan ${look.name}`);
+    }
+  });
+}
+
+function clickSlot(slot){
+  if(slot===0) return;
+  advance(slot);
+}
+
+// ═══ ADVANCE (timed move) ═══
+function advance(k){
+  springTarget = (front + k) % 6;
+  if(springTarget < 0) springTarget += 6;
+  springVelocity = 0;
+  
+  updateSlotButtons();
+  startAutoplay();
+}
+
+// ═══ WHEEL ═══
+function onWheel(e){
+  if(e.ctrlKey) return; // allow pinch zoom
+  e.preventDefault();
+  
+  let delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  if(e.deltaMode===1) delta *= 32; // line mode
+  if(e.deltaMode===2) delta *= 300; // page mode
+  
+  // Snap per notch
+  const notches = Math.sign(delta);
+  if(notches !== 0){
+    springTarget = Math.round(P) + notches;
+    while(springTarget < 0) springTarget += 6;
+    while(springTarget >= 6) springTarget -= 6;
+    
+    springVelocity = 0;
+    isWheeling = true;
+    
+    clearTimeout(autoplayTimer);
+    setTimeout(()=>{
+      isWheeling = false;
+      startAutoplay();
+    }, 150);
+  }
+}
+
+// ═══ DRAG ═══
+function onPointerDown(e){
+  if(e.button!==0) return;
+  if(e.target.closest('.header')) return;
+  if(e.target.closest('.panel')) return;
+  
+  dragStart = {x:e.clientX, p:P};
+  lastMove = Date.now();
+  dragSamples = [{t:lastMove, p:P}];
+  springVelocity = 0;
+  hidePill();
+}
+
+function onPointerMove(e){
+  if(!dragStart) return;
+  
+  const dx = e.clientX - dragStart.x;
+  if(!isDragging && Math.abs(dx)<6) return;
+  
+  if(!isDragging){
+    isDragging = true;
+    stage.classList.add('dragging');
+    stage.setPointerCapture(e.pointerId);
+    clearTimeout(autoplayTimer);
+  }
+  
+  const W = stage.offsetWidth;
+  const slotPixels = W * 0.232; // approx slot 0 to slot 1 distance
+  P = dragStart.p - dx / slotPixels; // reversed for natural feel
+  
+  // Normalize to 0-6 range
+  while(P < 0) P += 6;
+  while(P >= 6) P -= 6;
+  
+  const now = Date.now();
+  dragSamples.push({t:now, p:P});
+  if(dragSamples.length > 10) dragSamples.shift();
+  
+  front = Math.round(P) % 6;
+  if(front < 0) front += 6;
+  
+  if(Math.abs(P - shownIndex) > 0.54){
+    shownIndex = Math.round(P) % 6;
+    if(shownIndex < 0) shownIndex += 6;
+    updatePanel();
+  }
+  
+  updateGeometry();
+  lastMove = now;
+}
+
+function onPointerUp(e){
+  if(!isDragging){
+    dragStart = null;
+    return;
+  }
+  
+  stage.classList.remove('dragging');
+  isDragging = false;
+  
+  // Compute flick velocity from last 100ms
+  const now = Date.now();
+  const recent = dragSamples.filter(s => now - s.t < 100);
+  
+  if(recent.length >= 2){
+    const first = recent[0];
+    const last = recent[recent.length - 1];
+    const dt = (last.t - first.t) / 1000; // seconds
+    
+    if(dt > 0.01){
+      let deltaP = last.p - first.p;
+      // Handle wrap-around
+      if(deltaP > 3) deltaP -= 6;
+      if(deltaP < -3) deltaP += 6;
+      
+      springVelocity = deltaP / dt;
+      
+      // Predict where flick will land
+      if(Math.abs(springVelocity) > FLICK_MIN_VELOCITY){
+        const flickDistance = springVelocity * 0.3; // scale factor for feel
+        springTarget = Math.round(P + flickDistance);
+      }else{
+        springTarget = Math.round(P);
+      }
+    }else{
+      springVelocity = 0;
+      springTarget = Math.round(P);
+    }
+  }else{
+    springVelocity = 0;
+    springTarget = Math.round(P);
+  }
+  
+  // Normalize target
+  while(springTarget < 0) springTarget += 6;
+  while(springTarget >= 6) springTarget -= 6;
+  
+  dragStart = null;
+  dragSamples = [];
+  startAutoplay();
+}
+
+// ═══ AUTOPLAY ═══
+let autoplayPaused = false;
+
+function startAutoplay(){
+  clearTimeout(autoplayTimer);
+  if(autoplayPaused || document.hidden) return;
+  
+  autoplayTimer = setTimeout(()=>{
+    if(!autoplayPaused && !document.hidden){
+      advance(1);
+    }
+  }, 2000);
+}
+
+function pauseAutoplay(){
+  autoplayPaused = true;
+  clearTimeout(autoplayTimer);
+}
+
+function resumeAutoplay(){
+  autoplayPaused = false;
+  startAutoplay();
+}
+
+// Pause autoplay when hovering panel
+panelScroll.addEventListener('mouseenter', pauseAutoplay);
+panelScroll.addEventListener('mouseleave', resumeAutoplay);
+
+// Pause when document hidden
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){
+    clearTimeout(autoplayTimer);
+  }else{
+    startAutoplay();
+  }
+});
+
+// ═══ PANEL WHEEL ═══
+function onPanelWheel(e){
+  // Allow native scroll
+}
+
+// ═══ LOOP ═══
+let lastT = performance.now();
+function loop(t){
+  const dt = Math.min(32, (t - lastT) / 1000); // seconds
+  lastT = t;
+  
+  if(!isDragging && !isWheeling){
+    // Spring physics: omega=8.5, critical damping
+    const diff = springTarget - P;
+    if(Math.abs(diff) > 0.0001 || Math.abs(springVelocity) > 0.001){
+      const springForce = SPRING_OMEGA * SPRING_OMEGA * diff;
+      const dampingForce = 2 * SPRING_DAMPING * SPRING_OMEGA * springVelocity;
+      const acceleration = springForce - dampingForce;
+      
+      springVelocity += acceleration * dt;
+      P += springVelocity * dt;
+      
+      // Apply drag friction
+      springVelocity *= Math.pow(1 - DRAG_FRICTION, dt * 60);
+      
+      // Update front index
+      const oldFront = front;
+      front = Math.round(P) % 6;
+      if(front < 0) front += 6;
+      
+      // Update shown index when crossing threshold
+      if(Math.abs(P - shownIndex) > 0.54){
+        shownIndex = Math.round(P) % 6;
+        if(shownIndex < 0) shownIndex += 6;
+        if(shownIndex !== oldFront){
+          updatePanel();
+        }
+      }
+      
+      updateGeometry();
+    }else{
+      // Snap to target
+      P = springTarget;
+      springVelocity = 0;
+      front = Math.round(P) % 6;
+      if(front < 0) front += 6;
+    }
+  }
+  
+  requestAnimationFrame(loop);
+}
+
+// ═══ START ═══
+document.body.classList.add('loading');
+
+// Check for reduced motion preference
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(prefersReducedMotion){
+  // Disable autoplay and spring physics
+  SPRING_OMEGA = 20; // faster snap
+  startAutoplay = ()=>{}; // no autoplay
+}
+
+setTimeout(init, 100);
+
+// Failsafe text reveal
+setTimeout(()=>document.body.classList.remove('loading'), 2500);
+})();
+</script>
+{% endblock %}

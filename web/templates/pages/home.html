@@ -1,0 +1,1131 @@
+{% extends "base.html" %}
+{% block title %}Kedai Kopi Gayo — Kopi Arabika Premium Aceh Tengah{% endblock %}
+
+{% block head %}
+<style>
+/* ═══════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════ */
+.hero{position:relative;min-height:100svh;background:var(--cacao);color:var(--cacao-ink);display:grid;align-items:end;overflow:hidden;isolation:isolate}
+.hero-media{position:absolute;inset:0;z-index:-2}
+.hero-media img{width:100%;height:100%;object-fit:cover;object-position:60% 50%}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:
+  linear-gradient(90deg,rgba(31,20,16,.94) 0%,rgba(31,20,16,.72) 38%,rgba(31,20,16,.08) 72%),
+  linear-gradient(0deg,rgba(31,20,16,.9) 0%,rgba(31,20,16,0) 40%)}
+@media(max-width:700px){.hero::before{background:linear-gradient(0deg,rgba(31,20,16,.95) 0%,rgba(31,20,16,.8) 55%,rgba(31,20,16,.35) 100%)}}
+.hero-in{width:100%;max-width:var(--maxw);margin:0 auto;padding:120px var(--gutter) 56px;display:grid;gap:28px}
+.eyebrow{display:flex;gap:14px;align-items:center;color:var(--saffron)}
+.eyebrow::before{content:"";width:34px;height:1.5px;background:currentColor;transform-origin:left;transform:scaleX(0);transition:transform .65s var(--ease-out) .15s}
+.ready .eyebrow::before{transform:scaleX(1)}
+.hero h1{font-size:clamp(52px,13.4vw,212px);line-height:.84;letter-spacing:-.025em;max-width:9ch}
+.hero h1 em{display:block;color:var(--saffron);font-size:.5em;line-height:1.1;letter-spacing:0;margin-top:.02em;--pen:1500ms}
+/* Parallax scroll effect untuk hero media */
+@media(prefers-reduced-motion:no-preference){
+  .hero-media{will-change:transform}
+}
+/* Number counter animate */
+.hero-facts b{display:inline-block;transition:transform .3s var(--ease-ui)}
+@media(hover:hover)and(pointer:fine){
+  .hero-facts span:hover b{transform:scale(1.15);color:var(--saffron)}
+}
+.hero-row{display:flex;flex-wrap:wrap;gap:24px 56px;align-items:end;justify-content:space-between}
+.hero p.lede{color:var(--cacao-ink);max-width:28em}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px}
+.hero-facts{display:flex;flex-wrap:wrap;gap:10px 18px;border-top:1px solid rgba(241,230,212,.25);padding-top:18px;color:var(--cacao-mut);font-variant-numeric:lining-nums tabular-nums}
+.hero-facts span{padding:6px 12px;border-radius:999px;border:1px solid rgba(241,230,212,.14);background:rgba(241,230,212,.04);opacity:0;transform:translateY(10px);transition:transform .45s var(--ease-ui),opacity .45s var(--ease-out),border-color .28s,background-color .28s,color .28s}
+.ready .hero-facts span{opacity:1;transform:none;transition-delay:calc(var(--fi,0)*75ms + 720ms),calc(var(--fi,0)*75ms + 720ms),0s,0s,0s}
+@media(hover:hover)and(pointer:fine){
+  .hero-facts span:hover{transform:translateY(-3px);border-color:rgba(224,164,58,.55);background:rgba(224,164,58,.12);color:var(--cacao-ink);transition-delay:0s}
+}
+.hero-facts b{color:var(--cacao-ink);font-weight:500}
+
+/* ═══════════════════════════════════════════
+   CARA KERJA (style unwrap — paper bg, sticky)
+═══════════════════════════════════════════ */
+.cara-kerja{position:relative;height:380vh;background:var(--paper)}
+.ck-pin{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(260px,350px) 1fr;gap:0 var(--gutter);padding:84px var(--gutter) 28px;max-width:1440px;margin:0 auto;align-items:stretch}
+.ck-steps{align-self:center;display:grid;gap:4px;position:relative;z-index:2}
+.ck-steps-head{margin-bottom:22px}
+.ck-steps-head h2{font-size:clamp(38px,4.2vw,60px)}
+.ck-steps-head p{margin-top:12px;color:var(--ink-2);font-size:15px}
+.ck-step{display:grid;grid-template-columns:44px 1fr;text-align:left;padding:12px 0;border-top:1px solid var(--rule);color:var(--ink-2);cursor:pointer;transition:color .2s,background-color .25s var(--ease-ui);background:none;width:100%;border-radius:4px;margin:0 -4px;padding:12px 4px}
+.ck-step .n{font:500 12px var(--f-mono);letter-spacing:.1em;padding-top:4px;transition:color .2s,transform .3s var(--ease-ui)}
+.ck-step .t{font:500 21px/1.2 var(--f-display);transition:color .2s,transform .3s var(--ease-ui)}
+.ck-step .d{grid-column:2;font-size:15px;line-height:1.5;max-height:0;overflow:hidden;opacity:0;transition:max-height .5s var(--ease-out),opacity .4s,margin .4s}
+.ck-step[aria-current=step]{color:var(--ink);background:rgba(224,164,58,.08)}
+.ck-step[aria-current=step] .n{color:var(--saffron-ink);transform:scale(1.1)}
+.ck-step[aria-current=step] .t{transform:translateX(4px)}
+.ck-step[aria-current=step] .d{max-height:9em;opacity:1;margin-top:6px}
+@media(hover:hover)and(pointer:fine){
+  .ck-step:not([aria-current=step]):hover{background:rgba(224,164,58,.04);color:var(--ink)}
+  .ck-step:not([aria-current=step]):hover .n{transform:scale(1.05)}
+}
+.ck-visual{position:relative;min-height:0;display:grid;place-items:center;overflow:hidden}
+.ck-visual-inner{position:relative;width:100%;max-width:580px;aspect-ratio:1;background:var(--cacao-2);border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35);transition:transform .4s var(--ease-ui),box-shadow .4s var(--ease-ui)}
+@media(hover:hover)and(pointer:fine){
+  .ck-visual-inner:hover{transform:translateY(-6px) scale(1.015);box-shadow:0 28px 72px rgba(0,0,0,.45)}
+}
+.ck-slide{position:absolute;inset:0;opacity:0;transform:scale(1.04);transition:opacity .55s var(--ease-ui),transform .65s var(--ease-ui);pointer-events:none}
+.ck-slide.active{opacity:1;transform:scale(1);pointer-events:auto}
+.ck-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease-out)}
+.ck-visual-inner:hover .ck-slide.active img{transform:scale(1.06)}
+.ck-slide-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,16,12,.18) 0%,rgba(24,16,12,.45) 45%,rgba(20,13,9,.94) 100%)}
+.ck-slide-body{position:absolute;left:22px;right:22px;bottom:22px;color:var(--cacao-ink);display:grid;gap:10px;transform:translateY(10px);opacity:0;transition:transform .45s var(--ease-out) .1s,opacity .45s .1s}
+.ck-slide.active .ck-slide-body{transform:none;opacity:1}
+.ck-pill{display:inline-flex;align-items:center;gap:6px;width:fit-content;padding:4px 10px;border-radius:999px;background:rgba(224,164,58,.18);border:1px solid rgba(224,164,58,.45);color:var(--saffron);font:500 10.5px var(--f-mono);letter-spacing:.12em;text-transform:uppercase}
+.ck-slide-body h4{font-family:var(--f-display);font-size:clamp(22px,2.4vw,30px);line-height:1.1;color:#fff}
+.ck-slide-body p{font-size:13.5px;line-height:1.5;color:var(--cacao-mut);max-width:36ch}
+.ck-slide-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.ck-slide-chips span{font:500 11px var(--f-mono);padding:4px 9px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid rgba(241,230,212,.16);color:var(--cacao-ink)}
+.ck-num-tag{position:absolute;top:16px;right:16px;z-index:4;font:500 12px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cacao-mut);background:rgba(31,20,16,.85);backdrop-filter:blur(8px);padding:5px 10px;border-radius:999px;border:1px solid rgba(224,164,58,.25);transition:transform .3s var(--ease-ui)}
+.ck-visual-inner:hover .ck-num-tag{transform:translateY(-4px)}
+.ck-rail{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--rule)}
+.ck-rail-fill{position:absolute;inset:0;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);transition:transform .4s var(--ease-ui)}
+.ck-caption-m{display:none}
+@media(max-width:900px){
+  .cara-kerja{height:auto}
+  .ck-pin{position:relative;grid-template-columns:1fr;grid-template-rows:auto 1fr auto;padding:60px var(--gutter) 24px;height:auto}
+  .ck-steps{display:none}
+  .ck-caption-m{display:block;padding:16px 0 8px}
+  .ck-caption-m .n{color:var(--saffron-ink)}
+  .ck-caption-m h3{font-size:26px;margin:4px 0 6px}
+  .ck-caption-m p{font-size:15px;line-height:1.5;color:var(--ink-2)}
+  .ck-dots{display:flex;gap:6px;margin-top:12px}
+  .ck-dots button{flex:1;height:44px;position:relative;background:none;border:0}
+  .ck-dots button::before{content:"";position:absolute;left:0;right:0;top:20px;height:3px;background:var(--rule);border-radius:2px}
+  .ck-dots button[aria-current=step]::before{background:var(--ink)}
+}
+
+/* ═══════════════════════════════════════════
+   TASTING (viridian) — persis template
+═══════════════════════════════════════════ */
+.taste{background:var(--viridian);color:var(--viridian-ink);padding:clamp(80px,11vw,150px) 0}
+.taste .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(32px,5vw,80px);align-items:center}
+.taste h2 em,.taste h2 .pen{color:var(--saffron)}
+.taste .lede{color:var(--viridian-ink);margin:22px 0 30px}
+.wheel-box{position:relative;max-width:620px;width:100%;justify-self:center;touch-action:pan-y}
+.wheel-box svg{width:100%;height:auto;overflow:hidden;user-select:none;-webkit-user-select:none;cursor:grab;transition:transform .4s var(--ease-ui)}
+.wheel-box svg.drag{cursor:grabbing}
+@media(hover:hover)and(pointer:fine){
+  .wheel-box svg:hover{transform:scale(1.02)}
+}
+.seg path{stroke:var(--viridian);stroke-width:2.5;transition:filter .3s,transform .3s var(--ease-ui)}
+.seg{cursor:pointer;outline:none;transform-origin:center}
+.seg:hover path{filter:brightness(1.12);transform:scale(1.05)}
+.seg:focus-visible path{stroke:var(--saffron);stroke-width:5}
+.seg[aria-checked=true] path{stroke:var(--paper);stroke-width:4;filter:brightness(1.08)}
+.seg[aria-checked=true]{animation:seg-pop .4s var(--ease-out)}
+@keyframes seg-pop{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+.wlbl{font:500 13px var(--f-mono);fill:var(--ink);text-anchor:middle;pointer-events:none;letter-spacing:.02em;transition:font-size .3s}
+.seg:hover .wlbl{font-size:14px}
+.flbl{font:500 11.5px var(--f-mono);letter-spacing:.16em;fill:var(--paper);text-anchor:middle;pointer-events:none}
+.flbl.dk{fill:var(--ink)}
+.detail{border-top:1px solid rgba(239,231,216,.25);padding-top:22px;min-height:260px;transition:opacity .4s var(--ease-ui)}
+.detail.updating{opacity:.6}
+.detail .fam{color:var(--saffron);transition:transform .3s var(--ease-ui)}
+.detail h3{font-size:clamp(36px,4.2vw,58px);margin:8px 0 12px;transition:transform .3s var(--ease-ui)}
+.detail:not(.updating) .fam{transform:translateX(0)}
+.detail:not(.updating) h3{transform:translateX(0)}
+.detail p{color:var(--viridian-ink);max-width:30em}
+.wmeta{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:16px;color:var(--viridian-mut);font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.wmeta b{color:var(--viridian-ink);font-weight:500}
+.meter{display:inline-flex;gap:4px;vertical-align:-1px;margin-left:8px}
+.meter i{width:16px;height:7px;border:1px solid var(--viridian-ink);border-radius:1px}
+.meter i.on{background:var(--saffron);border-color:var(--saffron)}
+.wheel-ctl{display:flex;gap:10px;margin-top:20px}
+.wheel-ctl button{width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(239,231,216,.6);display:grid;place-items:center;transition:background-color .2s,color .2s,transform .16s var(--ease-ui)}
+.wheel-ctl button:active{transform:scale(.97)}
+@media(hover:hover)and(pointer:fine){.wheel-ctl button:hover{background:var(--viridian-ink);color:var(--viridian)}}
+.wheel-hint{color:var(--viridian-mut);align-self:center;margin-left:8px;font-size:11.5px;font-family:var(--f-mono)}
+@media(max-width:900px){.taste .wrap{grid-template-columns:1fr}.wheel-box{order:-1;max-width:460px}}
+
+/* ═══════════════════════════════════════════
+   ORIGIN (paper) — persis template
+═══════════════════════════════════════════ */
+.origin{padding:clamp(80px,11vw,150px) 0;background:var(--paper)}
+.origin-head{display:grid;grid-template-columns:1.15fr minmax(200px,280px) 1fr;gap:var(--gutter);align-items:end;margin-bottom:clamp(36px,5vw,64px)}
+.origin-head p{color:var(--ink-2)}
+.origin-head .pod-disc{aspect-ratio:1;max-width:280px;width:100%;justify-self:center;border-radius:50%;overflow:hidden;box-shadow:0 12px 44px rgba(29,74,64,.22);transition:transform .45s var(--ease-ui),box-shadow .45s var(--ease-ui);animation:pod-float 6s ease-in-out infinite}
+@keyframes pod-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media(hover:hover)and(pointer:fine){
+  .origin-head .pod-disc:hover{transform:scale(1.05) rotate(2deg);box-shadow:0 18px 54px rgba(29,74,64,.3)}
+}
+.origin-head .pod-disc img{width:100%;height:100%;object-fit:cover}
+.origin-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,4vw,64px);align-items:start}
+.omap{position:relative;background:var(--paper-2);border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--rule),0 14px 36px -18px rgba(29,26,22,.22);transition:transform .35s var(--ease-ui),box-shadow .35s var(--ease-ui)}
+@media(hover:hover)and(pointer:fine){
+  .omap:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 1px rgba(128,80,11,.35),0 22px 46px -16px rgba(29,26,22,.3)}
+}
+.omap svg{width:100%;height:auto}
+.omap .land{fill:#e9dfcb;stroke:var(--ink);stroke-width:1.3}
+.omap .river{fill:none;stroke:#5b8a80;stroke-width:1.6}
+.omap .route{fill:none;stroke:var(--error);stroke-width:2.2;stroke-dasharray:7 6}
+.omap .route-mask-path{fill:none;stroke:#fff;stroke-width:6}
+.omap .mlabel{font:500 11px var(--f-mono);letter-spacing:.12em;fill:var(--ink)}
+.omap .mlabel.sea{fill:#3d6a61;font-style:italic;font-family:var(--f-display);font-size:17px;letter-spacing:.06em}
+.opin{cursor:pointer}
+.opin circle.o{fill:var(--paper);stroke:var(--ink);stroke-width:1.5;transition:r .3s,stroke .3s}
+.opin circle.i{fill:var(--ink);transition:fill .3s}
+.opin:hover circle.o{stroke:var(--saffron-ink);stroke-width:2}
+.opin[aria-pressed=true] circle.i{fill:var(--error)}
+.opin[aria-pressed=true] circle.o{stroke:var(--error);stroke-width:2.5;animation:pin-pulse 2s ease-out infinite}
+@keyframes pin-pulse{0%{stroke-opacity:1}50%{stroke-opacity:.45}100%{stroke-opacity:1}}
+.map-note{position:absolute;left:14px;bottom:12px;color:var(--ink-2);font-size:11.5px;background:var(--paper-2);padding:3px 7px;border-radius:2px}
+.legs{list-style:none;display:grid;gap:8px}
+.legs li{border:1px solid var(--rule);border-radius:10px;padding:0 14px;background:rgba(255,253,248,.35);transition:background-color .25s var(--ease-ui),transform .28s var(--ease-ui),border-color .28s,box-shadow .28s}
+.legs li:last-child{border-bottom:1px solid var(--rule)}
+@media(hover:hover)and(pointer:fine){
+  .legs li:hover{background:rgba(255,253,248,.78);transform:translateY(-2px);border-color:rgba(128,80,11,.35);box-shadow:0 10px 26px -14px rgba(29,26,22,.22)}
+}
+.leg-btn{width:100%;display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:baseline;padding:16px 0;text-align:left;background:none;border:0;cursor:pointer;transition:color .2s,transform .2s var(--ease-ui)}
+.leg-btn .n{font:500 12px var(--f-mono);color:var(--ink-2);transition:color .2s,transform .3s var(--ease-ui)}
+.leg-btn .t{font:500 24px/1.15 var(--f-display);transition:color .2s,transform .3s var(--ease-ui)}
+.leg-btn .v{font:500 13px var(--f-mono);letter-spacing:.06em;color:var(--saffron-ink);white-space:nowrap;font-variant-numeric:tabular-nums lining-nums;transition:transform .3s var(--ease-ui)}
+.leg-btn[aria-expanded=true] .t{font-style:italic;color:var(--error)}
+.leg-btn[aria-expanded=true] .n{color:var(--error);transform:scale(1.15)}
+.leg-btn[aria-expanded=true] .v{transform:translateX(4px)}
+@media(hover:hover)and(pointer:fine){
+  .leg-btn:hover .t{color:var(--error);transform:translateX(4px)}
+  .leg-btn:hover .n{transform:scale(1.08)}
+  .leg-btn:hover .v{transform:translateX(4px) scale(1.05)}
+}
+.leg-body{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .4s var(--ease-ui),opacity .3s}
+.leg-body.open{grid-template-rows:1fr;opacity:1}
+.leg-in{min-height:0;overflow:hidden;padding-left:56px;display:grid;grid-template-columns:150px 1fr;gap:18px}
+.leg-body.open .leg-in{padding-bottom:18px}
+.leg-in img{width:150px;height:170px;object-fit:cover;border-radius:var(--r);transition:transform .4s var(--ease-ui),box-shadow .4s var(--ease-ui)}
+.leg-in .noimg{width:150px;height:170px;border-radius:var(--r);background:var(--viridian);color:var(--paper);display:grid;place-items:center;text-align:center;font:500 11px/1.5 var(--f-mono);letter-spacing:.12em;padding:10px;transition:transform .4s var(--ease-ui),box-shadow .4s var(--ease-ui)}
+@media(hover:hover)and(pointer:fine){
+  .leg-in img:hover,.leg-in .noimg:hover{transform:scale(1.05);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+}
+.leg-in p{font-size:15.5px;color:var(--ink-2);overflow-wrap:anywhere;animation:slide-in-text .5s var(--ease-out)}
+@keyframes slide-in-text{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(max-width:900px){
+  .origin-head .pod-disc{animation:none}
+  .opin[aria-pressed=true] circle.o{animation:none}
+  .origin-head,.origin-grid{grid-template-columns:1fr}
+  .leg-in{padding-left:0;grid-template-columns:110px 1fr}
+  .leg-in img,.leg-in .noimg{width:110px;height:130px}
+  .leg-btn .t{font-size:21px}
+  .leg-btn{grid-template-columns:36px 1fr auto}
+}
+
+/* ═══════════════════════════════════════════
+   WORKSHOP BAND (cacao dark) — persis template
+═══════════════════════════════════════════ */
+.band{position:relative;background:var(--cacao);color:var(--cacao-ink);overflow:hidden}
+.band-grid{display:grid;grid-template-columns:1.25fr 1fr}
+.band figure{position:relative;min-height:520px;overflow:hidden}
+.band figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease-out)}
+.band figure:hover img{transform:scale(1.04)}
+.band figcaption{position:absolute;left:16px;bottom:14px;color:var(--cacao-ink);background:rgba(31,20,16,.7);padding:6px 10px;font-size:11.5px;font-family:var(--f-mono);border-radius:4px}
+.band-copy{padding:clamp(48px,7vw,110px) var(--gutter);display:grid;align-content:center;gap:22px}
+.band-copy h2{font-size:clamp(38px,4.6vw,68px)}
+.band-copy h2 .pen{color:var(--saffron)}
+.band-copy p{color:var(--cacao-mut)}
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px}
+.figs div{border:1px solid rgba(241,230,212,.16);border-top:2px solid var(--saffron);border-radius:10px;padding:14px 16px;background:rgba(255,255,255,.03);transition:transform .3s var(--ease-ui),background-color .3s,border-color .3s}
+@media(hover:hover)and(pointer:fine){
+  .figs div:hover{transform:translateY(-5px);background:rgba(224,164,58,.09);border-color:rgba(224,164,58,.55)}
+}
+.figs b{display:block;font:500 clamp(30px,3.2vw,46px)/1 var(--f-display);color:var(--saffron);font-variant-numeric:tabular-nums lining-nums}
+.figs span{font-size:11.5px;color:var(--cacao-mut);font-family:var(--f-mono)}
+@media(max-width:900px){.band-grid{grid-template-columns:1fr}.band figure{min-height:300px}.figs{grid-template-columns:repeat(3,1fr);gap:12px}}
+
+/* ═══════════════════════════════════════════
+   RESERVE / ORDER (paper-2) — persis template
+═══════════════════════════════════════════ */
+.reserve{background:var(--paper-2);padding:clamp(80px,11vw,150px) 0}
+.reserve .wrap{display:grid;grid-template-columns:1fr minmax(320px,480px);gap:clamp(32px,5vw,80px);align-items:start}
+.counter-wrap{font:500 clamp(64px,9vw,136px)/.9 var(--f-display);letter-spacing:-.02em;display:flex;align-items:baseline;gap:.2em;flex-wrap:wrap;margin:18px 0 10px;font-variant-numeric:tabular-nums lining-nums}
+.counter-wrap .of{font-size:.32em;font-style:italic;color:var(--ink-2)}
+.dotfield{margin-top:22px;width:100%;aspect-ratio:60/50;max-width:560px}
+.dot-legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;color:var(--ink-2);font-size:11.5px;font-family:var(--f-mono)}
+.dot-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+/* Slip form */
+form.slip{background:var(--paper);border-radius:var(--r);padding:clamp(22px,3vw,36px);box-shadow:0 1px 0 var(--rule),0 30px 60px -30px rgba(40,25,10,.35);position:relative}
+form.slip::before{content:"";position:absolute;left:0;right:0;top:-8px;height:9px;background:radial-gradient(circle at 6px 0,transparent 5.5px,var(--paper) 6px) -6px 0/12px 9px repeat-x}
+.slip h3{font-size:34px;margin-bottom:6px;font-family:var(--f-display);font-weight:500}
+.slip .sub{color:var(--ink-2);font-size:15px;margin-bottom:22px}
+.sfield{margin-bottom:18px}
+.sfield label{display:block;font:500 11.5px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px}
+.sfield input[type=text],.sfield input[type=email],.sfield select{width:100%;height:48px;padding:0 14px;border:1.5px solid rgba(29,26,22,.45);border-radius:4px;background:#f8f3ea;font-family:var(--f-body);font-size:15.5px;color:var(--ink);caret-color:var(--viridian)}
+.sfield input:focus-visible,.sfield select:focus-visible{outline:2px solid var(--saffron-ink);outline-offset:1px}
+.status-box{margin-top:18px;padding-top:16px;border-top:1.5px dashed rgba(29,26,22,.25)}
+.status-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;border-radius:6px;background:#f8f3ea;border:1px solid rgba(29,26,22,.14);margin-top:8px;font-size:13px;transition:transform .2s var(--ease-ui)}
+.status-row:hover{transform:translateX(3px)}
+.st-pill{font:700 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.st-baru{background:#FEF3C7;color:#92400E}
+.st-diproses{background:#DBEAFE;color:#1E40AF}
+.st-selesai{background:#DCFCE7;color:#166534}
+.st-batal{background:#FEE2E2;color:#991B1B}
+.sfield input[aria-invalid=true]{border-color:var(--error);background:#fbeeea}
+.serr{color:var(--error);font-size:14px;margin-top:6px}
+.serr:empty{display:none}
+.slip-total{display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px dashed rgba(29,26,22,.35);padding-top:14px;margin-bottom:16px;font-variant-numeric:tabular-nums lining-nums}
+.slip-total b{font:500 30px var(--f-display)}
+.slip .btn-submit{width:100%;justify-content:center;background:var(--ink);color:var(--paper);border-radius:999px;min-height:48px;font:500 13px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;padding:0 22px;display:flex;align-items:center;border:none;cursor:pointer;transition:background-color .2s,transform .16s var(--ease-ui)}
+.slip .btn-submit:active{transform:scale(.97)}
+@media(hover:hover)and(pointer:fine){.slip .btn-submit:hover:not(:disabled){background:var(--viridian)}}
+.slip .btn-submit:disabled{background:var(--paper-3);color:var(--ink-2);cursor:not-allowed;transform:none}
+.receipt{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease-ui)}
+.receipt.show{grid-template-rows:1fr}
+.receipt-clip{min-height:0;overflow:hidden}
+.receipt-in{margin-top:20px;border:1.5px solid var(--viridian);border-radius:4px;padding:18px;background:#f2efe2;color:var(--viridian)}
+.receipt-in h4{font:500 26px/1.1 var(--f-display);color:var(--ink);margin:6px 0 8px;overflow-wrap:anywhere}
+.receipt-in p{font-size:15px;color:var(--ink-2)}
+@media(max-width:900px){.reserve .wrap{grid-template-columns:1fr}}
+
+/* ═══════════════════════════════════════════
+   FAQ (paper) — accordion
+═══════════════════════════════════════════ */
+.faq-sec{padding:clamp(80px,11vw,150px) 0;background:var(--paper)}
+.faq-sec .wrap{max-width:760px}
+.faq-sec h2{margin-top:10px;margin-bottom:clamp(28px,4vw,48px)}
+.faq-sec h2 .pen{color:var(--error)}
+.faq-item{border-top:1px solid var(--rule);transition:background-color .25s var(--ease-ui),transform .3s var(--ease-ui)}
+.faq-item:last-child{border-bottom:1px solid var(--rule)}
+@media(hover:hover)and(pointer:fine){
+  .faq-item:hover{background:rgba(224,164,58,.04);transform:translateX(4px)}
+}
+.faq-q{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;font:500 17px/1.3 var(--f-display);color:var(--ink);transition:color .2s,padding .2s var(--ease-ui);background:none;border:0;cursor:pointer}
+@media(hover:hover)and(pointer:fine){.faq-q:hover{color:var(--error);padding-left:8px}}
+.faq-icon{font-size:22px;color:var(--saffron-ink);flex-shrink:0;transition:transform .3s var(--ease-ui),color .2s;line-height:1}
+.faq-item:hover .faq-icon{color:var(--saffron)}
+.faq-item.open .faq-icon{transform:rotate(45deg);color:var(--error)}
+.faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease-ui)}
+.faq-item.open .faq-a{grid-template-rows:1fr}
+.faq-a-inner{min-height:0;overflow:hidden;font-size:15.5px;color:var(--ink-2);line-height:1.65;animation:fade-in-text .4s var(--ease-out)}
+.faq-item.open .faq-a-inner{padding-bottom:20px}
+@keyframes fade-in-text{from{opacity:0}to{opacity:1}}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══ HERO ═══ -->
+<section class="hero" id="top" data-tone="dark" aria-labelledby="hero-title">
+  <div class="hero-media">
+    <img src="/static/img/hero-coffee.webp"
+         onerror="this.style.display='none'"
+         alt="" aria-hidden="true">
+  </div>
+
+  <div class="hero-in" id="heroIn">
+    <p class="eyebrow mono rise" style="--d:0">
+      Kopi Arabika Gayo · Satu Kebun · Dibuat Sepenuh Hati
+    </p>
+
+    <h1 class="press" id="hero-title" aria-label="Kopi Gayo, dipesan lewat AI.">
+      <span aria-hidden="true" id="heroWord">
+        {% set words = ["Kopi", "Gayo,"] %}
+        {% set ns = namespace(i=0) %}
+        {% for w in words %}
+          {% for ch in w %}<span class="stamp" style="--i:{{ ns.i }}">{{ ch }}</span>{% set ns.i = ns.i + 1 %}{% endfor %}
+          {% if not loop.last %} {% endif %}
+        {% endfor %}
+      </span>
+      <em class="pen" aria-hidden="true" id="heroPen">dipesan lewat AI.</em>
+    </h1>
+
+    <div class="hero-row">
+      <p class="lede rise" style="--d:520">
+        Kopi arabika premium dari dataran tinggi Gayo, Aceh Tengah, 1.500 mdpl.
+        Pilih dari <strong style="color:var(--cacao-ink)">{{ total_products }} produk</strong> di katalog,
+        atau cukup ketik pesananmu — agen AI kami yang urus sisanya.
+      </p>
+      <div class="hero-cta rise" style="--d:680">
+        <a class="btn btn-saffron" href="/katalog">Jelajahi Katalog</a>
+        <a class="btn btn-line" href="#tentang">Asal Kopi Gayo</a>
+      </div>
+    </div>
+
+    <div class="hero-facts mono">
+      <span style="--fi:0"><b>{{ order_count_today }}</b> Pesanan hari ini</span>
+      <span style="--fi:1"><b>{{ total_products }}</b> produk tersedia</span>
+      <span style="--fi:2">Arabika · Gayo · 1.500 mdpl</span>
+      <span style="--fi:3">Harga terkunci di server</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CARA KERJA (Unwrap style, paper) ═══ -->
+<section class="cara-kerja" id="cara-kerja" data-tone="light" aria-labelledby="ck-title">
+  <div class="ck-pin">
+    <!-- Left: steps -->
+    <div class="ck-steps slide-left" id="ckSteps">
+      <div class="ck-steps-head">
+        <p class="mono" style="color:var(--saffron-ink)">Dua cara memesan</p>
+        <h2 id="ck-title" class="split" aria-label="Semudah ngobrol.">Semudah <span class="pen">ngobrol.</span></h2>
+        <p>Dari tanya menu sampai pesanan tercatat — tiga langkah, semuanya lewat percakapan biasa.</p>
+      </div>
+
+      <button class="ck-step" id="ckStep0" aria-current="step" onclick="ckGo(0)">
+        <span class="n">01</span>
+        <span>
+          <div class="t">Tanya Menu &amp; Stok</div>
+          <div class="d">Ketik apa yang ingin kamu tahu. AI langsung cek database: nama produk, harga resmi, stok saat ini. Tidak ada tebakan.</div>
+        </span>
+      </button>
+
+      <button class="ck-step" id="ckStep1" onclick="ckGo(1)">
+        <span class="n">02</span>
+        <span>
+          <div class="t">Konfirmasi Pesanan</div>
+          <div class="d">AI tampilkan ringkasan: nama kamu, produk, jumlah, total resmi. Harga terkunci di backend — tidak bisa dimanipulasi dari chat.</div>
+        </span>
+      </button>
+
+      <button class="ck-step" id="ckStep2" onclick="ckGo(2)">
+        <span class="n">03</span>
+        <span>
+          <div class="t">Ketik "Ya" untuk Simpan</div>
+          <div class="d">Pesanan hanya tersimpan ke database setelah kamu tekan konfirmasi. Tidak ada pesanan tanpa persetujuanmu.</div>
+        </span>
+      </button>
+
+      <button class="ck-step" id="ckStep3" onclick="ckGo(3)">
+        <span class="n">04</span>
+        <span>
+          <div class="t">Admin Terima Seketika</div>
+          <div class="d">Pemilik kedai melihat pesananmu di dashboard real-time. Status berubah dari Baru → Diproses → Selesai.</div>
+        </span>
+      </button>
+
+      <button class="ck-step" id="ckStep4" onclick="ckGo(4)">
+        <span class="n">05</span>
+        <span>
+          <div class="t">Atau Belanja dari Katalog</div>
+          <div class="d">Buka halaman Katalog, pilih produk, tambah ke keranjang, isi nama, checkout. Stok dikurangi dalam satu transaksi terkunci.</div>
+        </span>
+      </button>
+    </div>
+
+    <!-- Right: visual -->
+    <div class="ck-visual scale-in">
+      <div class="ck-visual-inner">
+        <div class="ck-slide active" id="ckSlide0">
+          <img src="/static/img/img_02_b2befc514992.jpg" alt="Kopi Gayo Arabika 250 g" decoding="async">
+          <div class="ck-slide-scrim"></div>
+          <div class="ck-slide-body">
+            <span class="ck-pill">01 · Tanya Menu &amp; Stok</span>
+            <h4>Kopi Gayo Arabika 250 g</h4>
+            <p>Full Washed dari dataran tinggi Aceh Tengah dengan aroma karamel dan cokelat yang seimbang.</p>
+            <div class="ck-slide-chips">
+              <span>Rp 75.000</span><span>Aceh Tengah</span><span>1.500 mdpl</span>
+            </div>
+          </div>
+        </div>
+        <div class="ck-slide" id="ckSlide1">
+          <img src="/static/img/img_22_6fed140edcac.jpg" alt="Kopi Gayo Peaberry 250 g" loading="lazy" decoding="async">
+          <div class="ck-slide-scrim"></div>
+          <div class="ck-slide-body">
+            <span class="ck-pill">02 · Verifikasi Harga Server</span>
+            <h4>Kopi Gayo Peaberry 250 g</h4>
+            <p>Biji tunggal pilihan dari Bener Meriah. Harga dan stok selalu dikunci dari SQLite server.</p>
+            <div class="ck-slide-chips">
+              <span>Rp 85.000</span><span>Semi Washed</span><span>Brown Sugar</span>
+            </div>
+          </div>
+        </div>
+        <div class="ck-slide" id="ckSlide2">
+          <img src="/static/img/img_25_ab4a84c2883d.jpg" alt="V60 Single Origin Gayo" loading="lazy" decoding="async">
+          <div class="ck-slide-scrim"></div>
+          <div class="ck-slide-body">
+            <span class="ck-pill">03 · Konfirmasi Dua Langkah</span>
+            <h4>V60 Single Origin</h4>
+            <p>Seduhan manual pour-over rasio 1:15. Pesanan baru tersimpan setelah Anda menekan konfirmasi.</p>
+            <div class="ck-slide-chips">
+              <span>Rp 30.000</span><span>Fruity &amp; Tea-like</span><span>Aman Terkendali</span>
+            </div>
+          </div>
+        </div>
+        <div class="ck-slide" id="ckSlide3">
+          <img src="/static/img/img_13_87ad24c27505.jpg" alt="Espresso Gayo" loading="lazy" decoding="async">
+          <div class="ck-slide-scrim"></div>
+          <div class="ck-slide-body">
+            <span class="ck-pill">04 · Diproses Admin Real-Time</span>
+            <h4>Espresso &amp; House Blend</h4>
+            <p>Pesanan langsung masuk ke dashboard pemilik kedai dan statusnya terpantau dari Baru hingga Selesai.</p>
+            <div class="ck-slide-chips">
+              <span>Baru</span><span>Diproses</span><span>Selesai</span>
+            </div>
+          </div>
+        </div>
+        <div class="ck-slide" id="ckSlide4">
+          <img src="/static/img/img_28_ad6d76961689.jpg" alt="Kopi Susu Gayo" loading="lazy" decoding="async">
+          <div class="ck-slide-scrim"></div>
+          <div class="ck-slide-body">
+            <span class="ck-pill">05 · Belanja dari Katalog</span>
+            <h4>Kopi Susu Gayo &amp; 20+ Menu</h4>
+            <p>Pilih langsung dari Katalog Koleksi ’26, masukkan ke keranjang, atau checkout tanpa ribet.</p>
+            <div class="ck-slide-chips">
+              <span>Biji Sangrai</span><span>Minuman</span><span>Kudapan Aceh</span>
+            </div>
+          </div>
+        </div>
+        <span class="ck-num-tag mono" id="ckNumTag">01 / 05</span>
+      </div>
+      <div class="ck-rail"><div class="ck-rail-fill" id="ckRailFill"></div></div>
+    </div>
+
+    <!-- Mobile caption -->
+    <div class="ck-caption-m" id="ckCaptionM" aria-live="polite">
+      <p class="n mono" id="ckCapN">01 / 05</p>
+      <h3 id="ckCapT">Tanya Menu &amp; Stok</h3>
+      <p id="ckCapD">Ketik apa yang ingin kamu tahu. AI langsung cek database: nama produk, harga resmi, stok saat ini.</p>
+      <div class="ck-dots" id="ckDots" role="group" aria-label="Langkah"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TASTING / PRODUK WHEEL (viridian) ═══ -->
+<section class="taste" id="produk-wheel" data-tone="green" aria-labelledby="taste-title">
+  <div class="wrap">
+    <div class="reveal-section">
+      <p class="mono" style="color:var(--saffron)">Koleksi Kopi Gayo · {{ total_products }} produk</p>
+      <h2 id="taste-title" class="split" aria-label="Pilih rasamu.">Pilih <span class="pen">rasamu.</span></h2>
+      <p class="lede">Putar roda untuk jelajahi kategori produk kami. Setiap segmen adalah keluarga rasa — dari biji sangrai hingga minuman segar dan alat seduh.</p>
+
+      <div class="detail" id="wheelDetail" aria-live="polite">
+        <p class="fam mono" id="wFam">Biji Kopi</p>
+        <h3 id="wName">Arabika Gayo</h3>
+        <p id="wText">Biji kopi arabika single origin dari dataran tinggi Gayo, Aceh Tengah. Sangrai medium dengan profil rasa karamel, cokelat, dan sedikit rempah hangat.</p>
+        <div class="wmeta">
+          <span>Harga mulai <b id="wPrice">Rp 75.000</b></span>
+          <span>Kekuatan<span class="meter" id="wMeter" aria-hidden="true"></span></span>
+        </div>
+      </div>
+
+      <div class="wheel-ctl">
+        <button id="wPrev" aria-label="Kategori sebelumnya">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 5 9l6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        </button>
+        <button id="wNext" aria-label="Kategori berikutnya">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m7 3 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        </button>
+        <span class="wheel-hint">Drag roda · tanda panah juga bisa</span>
+      </div>
+
+      <div style="margin-top:28px">
+        <a class="btn btn-saffron" href="/katalog">Buka Katalog Lengkap</a>
+      </div>
+    </div>
+
+    <div class="wheel-box scale-in">
+      <svg id="wheel" viewBox="-310 -330 620 640" role="radiogroup" aria-label="Roda kategori produk"></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ORIGIN / ASAL KOPI (paper) ═══ -->
+<section class="origin" id="tentang" data-tone="light" aria-labelledby="origin-title">
+  <div class="wrap">
+    <div class="origin-head">
+      <h2 id="origin-title" class="split reveal-section" aria-label="Dari satu lereng ke satu cangkir.">
+        Dari satu lereng <span class="pen">ke satu cangkir.</span>
+      </h2>
+      <div class="pod-disc scale-in">
+        <img src="/static/img/pod-disc.webp"
+             onerror="this.style.background='var(--viridian)'"
+             alt="Buah kopi arabika Gayo yang matang" loading="lazy">
+      </div>
+      <p class="lede slide-right">Setiap biji di katalog kami berasal dari kebun-kebun mitra di Aceh Tengah, dipanen merah secara selektif oleh petani generasi ketiga. Ini adalah rute perjalanannya.</p>
+    </div>
+
+    <div class="origin-grid">
+      <!-- Map -->
+      <div class="omap reveal-section">
+        <svg viewBox="0 0 600 480" aria-labelledby="mapTitle" id="omap">
+          <title id="mapTitle">Peta rute kopi Gayo dari kebun di Aceh Tengah ke kedai</title>
+          <defs>
+            <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+              <line x1="0" y1="0" x2="0" y2="7" stroke="#5b8a80" stroke-width="1" opacity=".3"/>
+            </pattern>
+            <mask id="routeReveal">
+              <path id="routeMaskPath" class="route-mask-path"
+                d="M300 60 C 280 100, 260 140, 240 180 C 220 220, 200 260, 220 300 C 240 340, 280 370, 300 400 C 320 430, 340 450, 380 460"/>
+            </mask>
+          </defs>
+          <rect width="600" height="480" fill="url(#hatch)"/>
+          <path class="land" d="M180 0 L600 0 L600 480 L180 480 C 170 440, 180 400, 200 370 C 215 345, 200 310, 220 290 C 240 268, 220 240, 230 210 C 242 178, 220 150, 240 128 C 260 108, 250 70, 280 48 C 300 32, 300 10, 320 0 Z"/>
+          <text class="mlabel sea" x="60" y="200">Selat Malaka</text>
+          <text class="mlabel" x="60" y="420" style="font-size:10px">→ PELABUHAN BELAWAN · JAKARTA · TOKO</text>
+          <path class="omap river" d="M300 60 C 330 90, 370 110, 420 130"/>
+          <path class="omap route" d="M300 60 C 280 100, 260 140, 240 180 C 220 220, 200 260, 220 300 C 240 340, 280 370, 300 400 C 320 430, 340 450, 380 460" mask="url(#routeReveal)"/>
+          <g class="opin" data-leg="0" role="button" tabindex="0" aria-pressed="true" aria-label="Kebun Gayo">
+            <circle class="o" cx="300" cy="60" r="11"/><circle class="i" cx="300" cy="60" r="4.5"/>
+            <text class="mlabel" x="318" y="52">KEBUN GAYO</text>
+          </g>
+          <g class="opin" data-leg="1" role="button" tabindex="0" aria-pressed="false" aria-label="Fermentasi">
+            <circle class="o" cx="240" cy="180" r="11"/><circle class="i" cx="240" cy="180" r="4.5"/>
+            <text class="mlabel" x="258" y="185">FERMENTASI</text>
+          </g>
+          <g class="opin" data-leg="2" role="button" tabindex="0" aria-pressed="false" aria-label="Penjemuran">
+            <circle class="o" cx="220" cy="300" r="11"/><circle class="i" cx="220" cy="300" r="4.5"/>
+            <text class="mlabel" x="238" y="296">PENJEMURAN</text>
+          </g>
+          <g class="opin" data-leg="3" role="button" tabindex="0" aria-pressed="false" aria-label="Pelabuhan">
+            <circle class="o" cx="300" cy="400" r="11"/><circle class="i" cx="300" cy="400" r="4.5"/>
+            <text class="mlabel" x="318" y="405">PELABUHAN</text>
+          </g>
+          <g class="opin" data-leg="4" role="button" tabindex="0" aria-pressed="false" aria-label="Kedai">
+            <circle class="o" cx="380" cy="460" r="11"/><circle class="i" cx="380" cy="460" r="4.5"/>
+            <text class="mlabel" x="398" y="455">KEDAI GAYO</text>
+          </g>
+        </svg>
+        <p class="map-note mono">Digambar tangan · tidak berskala</p>
+      </div>
+
+      <!-- Legs list -->
+      <ol class="legs stagger-wrap" id="legs">
+        {% set route = [
+          ("Kebun Gayo", "1.500 mdpl", "Biji arabika dipetik merah secara selektif oleh petani mitra di Aceh Tengah. Ketinggian 1.500 mdpl memberikan profil rasa yang kompleks dengan keasaman cerah."),
+          ("Fermentasi", "36–48 jam", "Buah kopi difermentasi dalam bak kayu selama 36–48 jam untuk mengembangkan profil rasa. Proses washed menghasilkan cita rasa yang bersih dan seimbang."),
+          ("Penjemuran", "14–21 hari", "Biji dijemur di raised bed selama 14–21 hari hingga kadar air 11%. Proses lambat ini mempertahankan cita rasa origin yang khas."),
+          ("Pelabuhan", "Belawan", "Kopi dikirim ke pelabuhan Belawan dalam karung goni 60 kg. Traceability lengkap dari kebun sampai karung."),
+          ("Kedai Gayo", "Pemesanan AI", "Biji disangrai dan disiapkan sesuai pesanan. Pesan lewat chat AI atau katalog — stok selalu real-time dari database."),
+        ] %}
+        {% for name, val, desc in route %}
+        <li class="stagger-item">
+          <button class="leg-btn" data-leg="{{ loop.index0 }}" aria-expanded="{{ 'true' if loop.first else 'false' }}" onclick="toggleLeg(this)">
+            <span class="n">{{ "%02d"|format(loop.index) }}</span>
+            <span class="t">{{ name }}</span>
+            <span class="v">{{ val }}</span>
+          </button>
+          <div class="leg-body {{ 'open' if loop.first else '' }}" id="legBody{{ loop.index0 }}">
+            <div class="leg-in">
+              <div class="noimg">{{ name[:2].upper() }}<br>{{ loop.index0 + 1 }}</div>
+              <p>{{ desc }}</p>
+            </div>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ WORKSHOP BAND (cacao dark) ═══ -->
+<section class="band" data-tone="dark" aria-labelledby="ws-title">
+  <div class="band-grid">
+    <figure class="slide-left">
+      <img src="/static/img/workshop.webp"
+           onerror="this.style.background='var(--cacao-2)'"
+           alt="Workshop: proses sangrai dan pengolahan kopi Gayo" loading="lazy">
+      <figcaption>Workshop · Aceh Tengah</figcaption>
+    </figure>
+    <div class="band-copy reveal-section">
+      <p class="mono" style="color:var(--saffron)">Kecil, cermat, konsisten</p>
+      <h2 id="ws-title" class="split" aria-label="Lambat karena menghargai. Kecil karena peduli.">
+        Lambat karena menghargai. <span class="pen">Kecil karena peduli.</span>
+      </h2>
+      <p>Kami sangrai dalam drum kecil dan giling perlahan karena itu satu-satunya cara mempertahankan karakter asli biji dari Gayo. Setiap batch diberi waktu yang cukup sebelum dikemas.</p>
+      <div class="figs stagger-wrap">
+        <div class="stagger-item"><b>1.500</b><span>mdpl</span></div>
+        <div class="stagger-item"><b>100%</b><span>Arabika</span></div>
+        <div class="stagger-item"><b>{{ total_products }}</b><span>Menu Aktif</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ RESERVE / PESAN (paper-2) ═══ -->
+<section class="reserve" id="reserve" data-tone="light" aria-labelledby="reserve-title">
+  <div class="wrap">
+    <div class="reveal-section">
+      <p class="mono" style="color:var(--saffron-ink)">Pemesanan langsung · stok real-time</p>
+      <h2 id="reserve-title" class="split" aria-label="Pesan sekarang, langsung tercatat.">
+        Pesan sekarang, <span class="pen">langsung tercatat.</span>
+      </h2>
+      <div class="counter-wrap" aria-live="polite">
+        <span id="orderCounter">{{ order_count_today }}</span>
+        <span class="of">pesanan hari ini</span>
+      </div>
+      <canvas class="dotfield" id="dotCanvas" role="img" aria-label="Field titik mewakili pesanan hari ini"></canvas>
+      <div class="dot-legend mono">
+        <span><i style="background:var(--ink)"></i>Sudah dipesan</span>
+        <span><i style="background:transparent;border:1.5px solid var(--ink-2)"></i>Tersedia</span>
+        <span><i style="background:var(--error)"></i>Milikmu</span>
+      </div>
+    </div>
+
+    <!-- Slip form: Pesan Langsung + Lacak Status Pesanan -->
+    <form class="slip hover-lift slide-right" id="orderSlip" novalidate onsubmit="submitOrder(event)">
+      <h3>Pesan Langsung</h3>
+      <p class="sub">Pilih menu Kopi Gayo dan pesan langsung ke dapur kedai — tercatat instan di admin.</p>
+
+      <div class="sfield">
+        <label for="slipName">Nama Pemesan *</label>
+        <input type="text" id="slipName" name="name" minlength="2" maxlength="80"
+               placeholder="Nama kamu..." autocomplete="name"
+               aria-describedby="slipNameErr">
+        <p class="serr" id="slipNameErr" aria-live="polite"></p>
+      </div>
+
+      <div class="sfield">
+        <label for="slipProduct">Pilih Produk *</label>
+        <select id="slipProduct" name="product" onchange="updateSlipTotal()" aria-describedby="slipProductErr">
+          {% for ap in all_products %}
+          <option value="{{ ap.id }}" data-price="{{ ap.price }}" data-stock="{{ ap.stock }}" {% if ap.stock <= 0 %}disabled{% endif %}>
+            {{ ap.name }} — Rp {{ "{:,}".format(ap.price).replace(',', '.') }}{% if ap.stock <= 0 %} (Habis){% endif %}
+          </option>
+          {% endfor %}
+        </select>
+        <p class="serr" id="slipProductErr" aria-live="polite"></p>
+      </div>
+
+      <div class="sfield">
+        <label for="slipQty">Jumlah</label>
+        <input type="text" id="slipQty" name="qty" value="1" oninput="updateSlipTotal()"
+               placeholder="1" inputmode="numeric" maxlength="2"
+               aria-describedby="slipQtyErr">
+        <p class="serr" id="slipQtyErr" aria-live="polite"></p>
+      </div>
+
+      <div class="slip-total">
+        <span style="font:500 13px var(--f-mono);letter-spacing:.08em;text-transform:uppercase">Estimasi Total</span>
+        <b id="slipTotalVal">Rp 75.000</b>
+      </div>
+
+      <button type="submit" class="btn-submit" id="slipSubmitBtn">Konfirmasi Pesan Sekarang</button>
+
+      <div class="receipt" id="slipReceipt">
+        <div class="receipt-clip">
+          <div class="receipt-in">
+            <h4 id="receiptTitle">Pesanan diterima!</h4>
+            <p id="receiptMsg"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-box" id="homeStatusBox">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font:600 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)">Status Pesananku (Live)</span>
+          <span style="font:500 11px var(--f-mono);color:var(--viridian)">● Otomatis</span>
+        </div>
+        <div id="homeOrderStatusList">
+          <p style="font-size:13px;color:var(--ink-2);margin-top:8px;">Belum ada pesanan di sesi ini.</p>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ═══ FAQ (paper) ═══ -->
+<section class="faq-sec" id="faq" data-tone="light" aria-labelledby="faq-title">
+  <div class="wrap">
+    <p class="mono reveal-section" style="color:var(--saffron-ink)">Ada pertanyaan?</p>
+    <h2 id="faq-title" class="split reveal-section" aria-label="Yang sering ditanya.">Yang sering <span class="pen">ditanya.</span></h2>
+    <div class="stagger-wrap">
+    {% for item in faqs %}
+    <div class="faq-item stagger-item">
+      <button class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">
+        <span>{{ item.question }}</span>
+        <span class="faq-icon" aria-hidden="true">+</span>
+      </button>
+      <div class="faq-a">
+        <div class="faq-a-inner">{{ item.answer }}</div>
+      </div>
+    </div>
+    {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* ═══ Cara Kerja steps ═══ */
+var CK_STEPS = [
+  {t:"Tanya Menu &amp; Stok", d:"Ketik apa yang ingin kamu tahu. AI langsung cek database: nama produk, harga resmi, stok saat ini. Tidak ada tebakan."},
+  {t:"Konfirmasi Pesanan",    d:"AI tampilkan ringkasan: nama kamu, produk, jumlah, total resmi. Harga terkunci di backend — tidak bisa dimanipulasi dari chat."},
+  {t:"Ketik \"Ya\" untuk Simpan",d:"Pesanan hanya tersimpan ke database setelah kamu tekan konfirmasi. Tidak ada pesanan tanpa persetujuanmu."},
+  {t:"Admin Terima Seketika", d:"Pemilik kedai melihat pesananmu di dashboard real-time. Status berubah dari Baru → Diproses → Selesai."},
+  {t:"Atau Belanja dari Katalog",d:"Buka halaman Katalog, pilih produk, tambah ke keranjang, isi nama, checkout. Stok dikurangi dalam satu transaksi terkunci."}
+];
+var ckActive = 0;
+
+function ckGo(idx) {
+  ckActive = Math.max(0, Math.min(4, idx));
+  // Desktop steps
+  for (var i=0;i<5;i++) {
+    var s = document.getElementById('ckStep'+i);
+    if(s) s.setAttribute('aria-current', i===ckActive ? 'step' : 'false');
+  }
+  // Slides
+  document.querySelectorAll('.ck-slide').forEach(function(sl,i){ sl.classList.toggle('active',i===ckActive); });
+  // Rail
+  var fill = document.getElementById('ckRailFill');
+  if(fill) fill.style.transform = 'scaleX('+(ckActive/4)+')';
+  // Tag
+  var tag = document.getElementById('ckNumTag');
+  if(tag) tag.textContent = ('0'+(ckActive+1)).slice(-2)+' / 05';
+  // Mobile caption
+  var capN=document.getElementById('ckCapN'), capT=document.getElementById('ckCapT'), capD=document.getElementById('ckCapD');
+  if(capN) capN.textContent = ('0'+(ckActive+1)).slice(-2)+' / 05';
+  if(capT) capT.innerHTML = CK_STEPS[ckActive].t;
+  if(capD) capD.textContent = CK_STEPS[ckActive].d.replace(/"/g,'"').replace(/"/g,'"');
+  // Mobile dots
+  document.querySelectorAll('#ckDots button').forEach(function(b,i){ b.setAttribute('aria-current',i===ckActive?'step':'false'); });
+}
+
+// Build mobile dots
+(function(){
+  var dots = document.getElementById('ckDots');
+  if(!dots) return;
+  for(var i=0;i<5;i++){
+    var b=document.createElement('button');
+    b.type='button';
+    b.setAttribute('aria-label','Langkah '+(i+1));
+    b.setAttribute('aria-current',i===0?'step':'false');
+    b.dataset.i=i;
+    b.addEventListener('click',function(){ckGo(parseInt(this.dataset.i));});
+    dots.appendChild(b);
+  }
+})();
+
+// Scroll-driven step advancement for desktop
+(function(){
+  var section = document.querySelector('.cara-kerja');
+  if(!section || window.matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  // Keep scroll-driven only when not reduced motion
+  function onScroll(){
+    if(!section) return;
+    var rect=section.getBoundingClientRect();
+    var total=section.offsetHeight-window.innerHeight;
+    var prog=Math.max(0,Math.min(1,-rect.top/total));
+    var step=Math.min(4,Math.floor(prog*5));
+    if(step!==ckActive) ckGo(step);
+  }
+  if(!window.matchMedia('(prefers-reduced-motion:reduce)').matches){
+    window.addEventListener('scroll',onScroll,{passive:true});
+  }
+})();
+
+/* ═══ Produk Wheel ═══ */
+(function(){
+  var CATS = [
+    {name:"Biji Kopi",   color:"#c4573f", items:[
+      {note:"Arabika Washed", price:"Rp 75.000",str:5, text:"Sangrai medium, profil karamel dan cokelat pekat."},
+      {note:"Arabika Natural",price:"Rp 90.000",str:4, text:"Proses natural, nada buah berry yang manis."},
+    ]},
+    {name:"Minuman Kopi",color:"#e0a43a", items:[
+      {note:"Espresso",   price:"Rp 18.000",str:5, text:"Single shot espresso dengan crema tebal."},
+      {note:"Latte Gayo", price:"Rp 28.000",str:3, text:"Espresso dengan susu steam creamy."},
+    ]},
+    {name:"Minuman Dingin",color:"#8fa274",items:[
+      {note:"Es Kopi Aren",price:"Rp 24.000",str:3, text:"Kopi dingin dengan gula aren asli."},
+    ]},
+    {name:"Makanan",     color:"#c9a476", items:[
+      {note:"Pisang Goreng",price:"Rp 15.000",str:2, text:"Pisang goreng renyah dengan keju."},
+      {note:"Kue Timphan", price:"Rp 12.000",str:1, text:"Kue tradisional khas Aceh."},
+    ]},
+    {name:"Alat Seduh",  color:"#6e4632", items:[
+      {note:"Dripper V60", price:"Rp 120.000",str:3, text:"Dripper keramik untuk seduhan manual presisi."},
+    ]},
+    {name:"Minuman Non-Kopi",color:"#e3b9c2",items:[
+      {note:"Teh Tarik",   price:"Rp 18.000",str:2, text:"Teh susu khas Aceh, ditarik hingga berbusa."},
+    ]},
+  ];
+
+  var svg = document.getElementById('wheel');
+  if(!svg) return;
+  var NS='http://www.w3.org/2000/svg';
+  var currentCat=0,currentNote=0,angle=0,targetAngle=0,velocity=0;
+  var dragging=false,dragStart=0,dragAngle=0;
+
+  function allNotes(){
+    var out=[]; CATS.forEach(function(c){c.items.forEach(function(n){out.push({cat:c,note:n});});});
+    return out;
+  }
+  var notes=allNotes();
+  var N=notes.length;
+  var INNER=96,OUTER=176,OUTER2=294;
+  var FI=INNER,FO=OUTER,NO=OUTER,NO2=OUTER2;
+
+  function seg(r1,r2,a1,a2,fill){
+    var sa1=a1-Math.PI/2,sa2=a2-Math.PI/2;
+    var x1=Math.cos(sa1),y1=Math.sin(sa1),x2=Math.cos(sa2),y2=Math.sin(sa2);
+    var d='M'+(x1*r1)+','+(y1*r1)+' L'+(x1*r2)+','+(y1*r2)+
+      ' A'+r2+','+r2+' 0 '+(a2-a1>Math.PI?1:0)+',1 '+(x2*r2)+','+(y2*r2)+
+      ' L'+(x2*r1)+','+(y2*r1)+
+      ' A'+r1+','+r1+' 0 '+(a2-a1>Math.PI?1:0)+',0 '+(x1*r1)+','+(y1*r1)+'Z';
+    return d;
+  }
+
+  function build(){
+    svg.innerHTML='';
+    var nc=CATS.length,totalNotes=notes.length;
+    // Outer: notes
+    var noteAngle=2*Math.PI/totalNotes;
+    notes.forEach(function(item,i){
+      var a1=noteAngle*i, a2=noteAngle*(i+1);
+      var mid=(a1+a2)/2;
+      var g=document.createElementNS(NS,'g');
+      g.classList.add('seg');
+      g.setAttribute('role','radio');
+      g.setAttribute('aria-checked','false');
+      g.setAttribute('tabindex',i===0?'0':'-1');
+      g.setAttribute('aria-label',item.note.name||item.note.note);
+      g.dataset.i=i;
+      var p=document.createElementNS(NS,'path');
+      p.setAttribute('d',seg(NO,NO2,a1+.025,a2-.025,item.cat.color));
+      p.setAttribute('fill',item.cat.color);
+      g.appendChild(p);
+      // label
+      var langle=mid-Math.PI/2;
+      var lr=NO+56;
+      var tx=Math.cos(langle)*lr, ty=Math.sin(langle)*lr;
+      var t=document.createElementNS(NS,'text');
+      t.classList.add('wlbl');
+      t.setAttribute('x',tx);t.setAttribute('y',ty);
+      t.setAttribute('transform','rotate('+(mid*180/Math.PI)+' '+tx+' '+ty+')');
+      t.textContent=(item.note.note||item.note).length>10?(item.note.note||item.note).slice(0,9)+'…':(item.note.note||item.note);
+      g.appendChild(t);
+      g.addEventListener('click',function(){selectNote(parseInt(this.dataset.i));});
+      svg.appendChild(g);
+    });
+    // Inner: families
+    var catAngle=2*Math.PI/nc;
+    CATS.forEach(function(cat,i){
+      var a1=catAngle*i, a2=catAngle*(i+1);
+      var mid=(a1+a2)/2;
+      var g=document.createElementNS(NS,'g');
+      var p=document.createElementNS(NS,'path');
+      p.setAttribute('d',seg(FI,FO,a1+.04,a2-.04,cat.color));
+      p.setAttribute('fill',cat.color);
+      g.appendChild(p);
+      var langle=mid-Math.PI/2;
+      var lr=(FI+FO)/2;
+      var tx=Math.cos(langle)*lr, ty=Math.sin(langle)*lr;
+      var t=document.createElementNS(NS,'text');
+      t.classList.add('flbl');
+      var isDark=['#e0a43a','#e3b9c2','#c9a476','#8fa274'].includes(cat.color);
+      if(isDark) t.classList.add('dk');
+      t.setAttribute('x',tx);t.setAttribute('y',ty);
+      t.setAttribute('transform','rotate('+(mid*180/Math.PI)+' '+tx+' '+ty+')');
+      t.textContent=cat.name.slice(0,8);
+      g.appendChild(t);
+      svg.appendChild(g);
+    });
+    // Hub
+    var hub=document.createElementNS(NS,'g');
+    hub.classList.add('wheel-hub');
+    var c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',0);c.setAttribute('cy',0);c.setAttribute('r',FI-4);
+    c.setAttribute('fill','var(--viridian-2)');
+    hub.appendChild(c);
+    var t=document.createElementNS(NS,'text');
+    t.setAttribute('x',0);t.setAttribute('y','-8');
+    t.setAttribute('font-size','13');t.setAttribute('font-family','var(--f-display)');
+    t.setAttribute('font-style','italic');
+    t.textContent='Kopi';
+    var t2=document.createElementNS(NS,'text');
+    t2.setAttribute('x',0);t2.setAttribute('y','10');
+    t2.setAttribute('font-size','10');t2.setAttribute('font-family','var(--f-mono)');
+    t2.setAttribute('letter-spacing','2');
+    t2.textContent='GAYO';
+    hub.appendChild(t);hub.appendChild(t2);
+    // Pointer
+    var ptr=document.createElementNS(NS,'polygon');
+    ptr.setAttribute('points','0,-298 -8,-282 8,-282');
+    ptr.setAttribute('fill','var(--saffron)');
+    hub.appendChild(ptr);
+    svg.appendChild(hub);
+    selectNote(0);
+  }
+
+  function selectNote(i){
+    currentNote=i;
+    var item=notes[i];
+    document.querySelectorAll('.seg').forEach(function(g,j){
+      g.setAttribute('aria-checked',j===i?'true':'false');
+      g.setAttribute('tabindex',j===i?'0':'-1');
+    });
+    document.getElementById('wFam').textContent=item.cat.name;
+    document.getElementById('wName').textContent=item.note.note||item.note;
+    document.getElementById('wText').textContent=item.note.text||'';
+    document.getElementById('wPrice').textContent=item.note.price||'';
+    var meter=document.getElementById('wMeter');
+    if(meter){
+      meter.innerHTML='';
+      for(var k=0;k<5;k++){
+        var el=document.createElement('i');
+        if(k<(item.note.str||3)) el.classList.add('on');
+        meter.appendChild(el);
+      }
+    }
+  }
+
+  document.getElementById('wPrev')?.addEventListener('click',function(){selectNote((currentNote-1+N)%N);});
+  document.getElementById('wNext')?.addEventListener('click',function(){selectNote((currentNote+1)%N);});
+
+  build();
+})();
+
+/* ═══ Origin legs ═══ */
+function toggleLeg(btn){
+  var idx=parseInt(btn.dataset.leg);
+  var allBtns=document.querySelectorAll('.leg-btn');
+  var allBodies=document.querySelectorAll('.leg-body');
+  var isOpen=btn.getAttribute('aria-expanded')==='true';
+  allBtns.forEach(function(b){b.setAttribute('aria-expanded','false');});
+  allBodies.forEach(function(b){b.classList.remove('open');});
+  document.querySelectorAll('.opin').forEach(function(p){p.setAttribute('aria-pressed','false');});
+  if(!isOpen){
+    btn.setAttribute('aria-expanded','true');
+    var body=document.getElementById('legBody'+idx);
+    if(body) body.classList.add('open');
+    var pin=document.querySelector('.opin[data-leg="'+idx+'"]');
+    if(pin) pin.setAttribute('aria-pressed','true');
+  }
+}
+
+/* ═══ Map route reveal on scroll ═══ */
+(function(){
+  var omap=document.getElementById('omap');
+  if(!omap) return;
+  var maskPath=document.getElementById('routeMaskPath');
+  if(!maskPath) return;
+  if(window.matchMedia('(prefers-reduced-motion:reduce)').matches){maskPath.style.strokeDashoffset='0';return;}
+  var len=600;
+  maskPath.style.strokeDasharray=len;
+  maskPath.style.strokeDashoffset=len;
+  function onScroll(){
+    var rect=omap.getBoundingClientRect();
+    var prog=Math.max(0,Math.min(1,(window.innerHeight-rect.top)/(window.innerHeight+rect.height)));
+    maskPath.style.strokeDashoffset=len*(1-prog);
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  onScroll();
+})();
+
+/* ═══ Dot field ═══ */
+(function(){
+  var canvas=document.getElementById('dotCanvas');
+  if(!canvas) return;
+  var COLS=30,ROWS=20,TOTAL=COLS*ROWS;
+  var held=Math.min(TOTAL, {{ order_count_today }}*3+5);
+  function draw(){
+    var W=canvas.offsetWidth,H=canvas.offsetHeight;
+    if(!W) return;
+    canvas.width=W*devicePixelRatio;
+    canvas.height=H*devicePixelRatio;
+    var ctx=canvas.getContext('2d');
+    ctx.scale(devicePixelRatio,devicePixelRatio);
+    var cw=W/COLS,rh=H/ROWS;
+    var r=Math.min(cw,rh)*.3;
+    for(var row=0;row<ROWS;row++){
+      for(var col=0;col<COLS;col++){
+        var idx=row*COLS+col;
+        var cx=cw*(col+.5),cy=rh*(row+.5);
+        ctx.beginPath();
+        ctx.arc(cx,cy,r,0,Math.PI*2);
+        if(idx===0){ctx.fillStyle='#a3271c';}
+        else if(idx<held){ctx.fillStyle='#1d1a16';}
+        else{ctx.strokeStyle='rgba(29,26,22,.3)';ctx.lineWidth=1;ctx.stroke();continue;}
+        ctx.fill();
+      }
+    }
+  }
+  draw();
+  window.addEventListener('resize',draw);
+})();
+
+/* ═══ Slip form → Pesan Langsung ke SQLite + Live Status ═══ */
+function updateSlipTotal(){
+  var sel=document.getElementById('slipProduct');
+  var qtyEl=document.getElementById('slipQty');
+  var out=document.getElementById('slipTotalVal');
+  if(!sel||!qtyEl||!out) return;
+  var opt=sel.options[sel.selectedIndex];
+  var price=parseInt((opt&&opt.dataset.price)||'0',10);
+  var qty=Math.max(1,Math.min(20,parseInt(qtyEl.value||'1',10)||1));
+  out.textContent='Rp '+(price*qty).toLocaleString('id-ID');
+}
+updateSlipTotal();
+
+async function refreshHomeOrders(){
+  try{
+    var r=await fetch('/api/orders/mine',{credentials:'same-origin'});
+    if(!r.ok) return;
+    var orders=await r.json();
+    var box=document.getElementById('homeOrderStatusList');
+    if(!box) return;
+    if(!orders.length){
+      box.innerHTML='<p style="font-size:13px;color:var(--ink-2);margin-top:8px;">Belum ada pesanan di sesi ini.</p>';
+      return;
+    }
+    var labels={baru:'Menunggu',diproses:'Sedang Diproses',selesai:'Selesai',batal:'Dibatalkan'};
+    box.textContent='';
+    orders.slice(0,4).forEach(function(o){
+      var row=document.createElement('div'); row.className='status-row';
+      var left=document.createElement('div');
+      var t1=document.createElement('div'); t1.style.fontWeight='600';
+      t1.textContent='#'+o.id+' — '+o.customer_name;
+      var t2=document.createElement('div'); t2.style.cssText='font-size:11.5px;color:var(--ink-2);';
+      t2.textContent=(o.items_summary||'')+' • Rp '+Number(o.total||0).toLocaleString('id-ID');
+      left.appendChild(t1); left.appendChild(t2);
+      var pill=document.createElement('span');
+      pill.className='st-pill st-'+(o.status||'baru');
+      pill.textContent=labels[o.status]||o.status;
+      row.appendChild(left); row.appendChild(pill);
+      box.appendChild(row);
+    });
+  }catch(e){}
+}
+refreshHomeOrders();
+setInterval(refreshHomeOrders,8000);
+
+async function submitOrder(e){
+  e.preventDefault();
+  var name=document.getElementById('slipName').value.trim();
+  var sel=document.getElementById('slipProduct');
+  var pid=parseInt(sel.value||'0',10);
+  var qty=parseInt(document.getElementById('slipQty').value||'1',10)||1;
+  var nameErr=document.getElementById('slipNameErr');
+  var prodErr=document.getElementById('slipProductErr');
+  var qtyErr=document.getElementById('slipQtyErr');
+  var ok=true;
+  if(name.length<2){nameErr.textContent='Nama minimal 2 karakter.';document.getElementById('slipName').setAttribute('aria-invalid','true');ok=false;}
+  else{nameErr.textContent='';document.getElementById('slipName').setAttribute('aria-invalid','false');}
+  if(!pid){prodErr.textContent='Pilih produk.';ok=false;} else{prodErr.textContent='';}
+  if(qty<1||qty>20){qtyErr.textContent='Jumlah antara 1–20.';ok=false;} else{qtyErr.textContent='';}
+  if(!ok) return;
+
+  var btn=document.getElementById('slipSubmitBtn');
+  btn.disabled=true; btn.textContent='Menyimpan Pesanan...';
+  try{
+    var r1=await fetch('/api/cart/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product_id:pid,qty:qty}),credentials:'same-origin'});
+    var d1=await r1.json();
+    if(!r1.ok){ prodErr.textContent=d1.detail||'Gagal menambah produk.'; return; }
+    var r2=await fetch('/api/cart/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer_name:name}),credentials:'same-origin'});
+    var d2=await r2.json();
+    if(!r2.ok){ prodErr.textContent=d2.detail||'Checkout gagal.'; return; }
+    document.getElementById('receiptTitle').textContent='Pesanan #'+d2.order_id+' diterima!';
+    document.getElementById('receiptMsg').textContent='Atas nama '+d2.customer_name+' • Total Rp '+Number(d2.total).toLocaleString('id-ID')+'. Status akan berubah saat admin memproses.';
+    document.getElementById('slipReceipt').classList.add('show');
+    var oc=document.getElementById('orderCounter');
+    if(oc) oc.textContent=String(parseInt(oc.textContent||'0',10)+1);
+    refreshHomeOrders();
+  }catch(err){
+    prodErr.textContent='Gagal terhubung ke server.';
+  }finally{
+    btn.disabled=false; btn.textContent='Konfirmasi Pesan Sekarang';
+  }
+}
+
+/* ═══ FAQ ═══ */
+function toggleFaq(btn){
+  var item=btn.closest('.faq-item');
+  var isOpen=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(function(el){
+    el.classList.remove('open');
+    el.querySelector('.faq-q')?.setAttribute('aria-expanded','false');
+  });
+  if(!isOpen){item.classList.add('open');btn.setAttribute('aria-expanded','true');}
+}
+</script>
+{% endblock %}
