@@ -213,6 +213,37 @@ class LocalFallbackLLM:
                 return llm.LLMResponse(text="", calls=[{"name": "check_stock", "args": {"product_id": matched[0]["id"]}}])
             return llm.LLMResponse(text="", calls=[{"name": "search_products", "args": {"query": ""}}])
         
+        
+        # BUGFIX: Detect category request (makanan, minuman, biji, alat)
+        # Map Indonesian terms to proper category names
+        category_map = {
+            "makanan": "Makanan",
+            "makan": "Makanan",
+            "food": "Makanan",
+            "minuman": "Minuman",
+            "minum": "Minuman",
+            "drink": "Minuman",
+            "kopi": "Minuman",  # Default kopi to Minuman
+            "biji": "Biji",
+            "bean": "Biji",
+            "alat": "Alat",
+            "tool": "Alat",
+            "dripper": "Alat",
+            "tumbler": "Alat"
+        }
+        
+        detected_category = None
+        for keyword, cat in category_map.items():
+            if keyword in last_lower:
+                detected_category = cat
+                break
+        
+        # If category detected, search with that category
+        if detected_category:
+            return llm.LLMResponse(
+                text="",
+                calls=[{"name": "search_products", "args": {"query": "", "category": detected_category}}]
+            )
         # Coba jawab dari knowledge base dulu
         kb_answer = knowledge.get_knowledge_response(clean_msg)
         if kb_answer:
