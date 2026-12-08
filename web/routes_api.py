@@ -182,18 +182,42 @@ class LocalFallbackLLM:
         last_lower = clean_msg.lower()
         matched = _match_products_from_text(clean_msg, limit=1)
 
+
+        # ENHANCED: Extract last discussed product from conversation history
+        def extract_last_product_from_history():
+            """Look back in conversation history to find last mentioned product."""
+            for msg in reversed(history):
+                if msg.get("role") == "model":
+                    text = msg.get("text", "")
+                    # Try to extract product name from AI responses
+                    product_matches = _match_products_from_text(text, limit=1)
+                    if product_matches:
+                        return product_matches[0]
+                elif msg.get("role") == "user":
+                    # Also check user messages
+                    text = msg.get("text", "")
+                    product_matches = _match_products_from_text(text, limit=1)
+                    if product_matches:
+                        return product_matches[0]
+            return None
+
         # BUGFIX: Handle "jumlah X atas nama Y" pattern without needing "pesan" keyword
         # This fixes AI getting stuck showing menu instead of creating order
-        qty_pattern = re.search(r"(?:jumlah|qty)\s*(\d{1,2})", clean_msg, re.I)
-        name_pattern = re.search(r"(?:atas\s+nama|a/n|nama)\s+([A-Za-z0-9 .,'-]{2,50})", clean_msg, re.I)
+        # ENHANCED: Use conversation context if product not in current message
+        qty_pattern = re.search(r"(?:jumlah|qty|jumlahnya)\s*(\d{1,2})", clean_msg, re.I)
+        name_pattern = re.search(r"(?:atas\s+nama|a/n|nama|namanya)\s+([A-Za-z0-9 .,'-]{2,50})", clean_msg, re.I)
         
-        if qty_pattern and name_pattern and matched:
-            qty = max(1, min(20, int(qty_pattern.group(1))))
-            cust = name_pattern.group(1).strip()
-            return llm.LLMResponse(
-                text="",
-                calls=[{"name": "create_order", "args": {"customer_name": cust, "items": [{"product_id": matched[0]["id"], "qty": qty}]}}],
-            )
+        if qty_pattern and name_pattern:
+            # Try current message first, fallback to conversation history
+            context_product = matched[0] if matched else extract_last_product_from_history()
+            
+            if context_product:
+                qty = max(1, min(20, int(qty_pattern.group(1))))
+                cust = name_pattern.group(1).strip()
+                return llm.LLMResponse(
+                    text="",
+                    calls=[{"name": "create_order", "args": {"customer_name": cust, "items": [{"product_id": context_product["id"], "qty": qty}]}}],
+                )
 
         if any(w in last_lower for w in ["pesan", "order", "beli"]):
             if not matched:
