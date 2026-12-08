@@ -201,6 +201,42 @@ class LocalFallbackLLM:
                         return product_matches[0]
             return None
 
+
+        # ENHANCED: Context-aware name detection
+        # If AI just asked "atas nama siapa?", treat next user message as customer name
+        if history and len(history) >= 1:
+            last_ai_msg = None
+            for msg in reversed(history[-3:]):
+                if msg.get("role") == "model":
+                    last_ai_msg = msg.get("text", "").lower()
+                    break
+            
+            # Check if AI just asked for customer name
+            if last_ai_msg and any(phrase in last_ai_msg for phrase in ["atas nama siapa", "nama pelanggan", "nama pemesan", "siapa nama"]):
+                # User response should be the customer name (unless it's a question or command)
+                if not any(w in last_lower for w in ["list", "menu", "lihat", "apa", "berapa", "?"]) and len(clean_msg) >= 2:
+                    # Treat entire message as customer name
+                    potential_name = clean_msg.strip()
+                    
+                    # Extract product and quantity from history
+                    context_product = matched[0] if matched else extract_last_product_from_history()
+                    
+                    if context_product:
+                        # Extract quantity from AI response
+                        last_qty = 1
+                        for msg in reversed(history[-3:]):
+                            if msg.get("role") == "model":
+                                text = msg.get("text", "")
+                                qty_match = re.search(r"(\d{1,2})x\s", text)
+                                if qty_match:
+                                    last_qty = max(1, min(20, int(qty_match.group(1))))
+                                    break
+                        
+                        return llm.LLMResponse(
+                            text="",
+                            calls=[{"name": "create_order", "args": {"customer_name": potential_name, "items": [{"product_id": context_product["id"], "qty": last_qty}]}}],
+                        )
+
         # BUGFIX: Handle "jumlah X atas nama Y" pattern without needing "pesan" keyword
         # This fixes AI getting stuck showing menu instead of creating order
         # ENHANCED: Use conversation context if product not in current message
