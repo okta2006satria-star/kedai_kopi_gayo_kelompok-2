@@ -219,6 +219,34 @@ class LocalFallbackLLM:
                     calls=[{"name": "create_order", "args": {"customer_name": cust, "items": [{"product_id": context_product["id"], "qty": qty}]}}],
                 )
 
+
+        # ENHANCED: Handle "atas nama X" without quantity (use context)
+        # User already provided qty in previous message, now just giving name
+        if name_pattern and not qty_pattern:
+            # Extract customer name from current message
+            cust = name_pattern.group(1).strip()
+            
+            # Try to get product from current message or history
+            context_product = matched[0] if matched else extract_last_product_from_history()
+            
+            if context_product:
+                # Try to extract quantity from recent AI response
+                # Look for pattern like "Baik, 1x Kopi Susu Gayo" or "2x Espresso"
+                last_qty = 1  # default
+                for msg in reversed(history[-3:]):  # Check last 3 messages
+                    if msg.get("role") == "model":
+                        text = msg.get("text", "")
+                        # Match "Baik, 2x Product" or "2x Product"
+                        qty_match = re.search(r"(\d{1,2})x\s", text)
+                        if qty_match:
+                            last_qty = max(1, min(20, int(qty_match.group(1))))
+                            break
+                
+                return llm.LLMResponse(
+                    text="",
+                    calls=[{"name": "create_order", "args": {"customer_name": cust, "items": [{"product_id": context_product["id"], "qty": last_qty}]}}],
+                )
+
         if any(w in last_lower for w in ["pesan", "order", "beli"]):
             if not matched:
                 return llm.LLMResponse(text="Memeriksa daftar menu...", calls=[{"name": "search_products", "args": {"query": ""}}])
