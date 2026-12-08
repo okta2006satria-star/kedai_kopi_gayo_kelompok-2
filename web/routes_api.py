@@ -238,6 +238,26 @@ class LocalFallbackLLM:
             return llm.LLMResponse(text="", calls=[{"name": "search_products", "args": {"query": ""}}])
         
         
+
+        # ENHANCED: Detect "<product_name> <quantity>" pattern
+        # Example: "kopi susu gayo 1", "espresso 2", "latte 3"
+        if matched and re.search(r"\b\d{1,2}\b", clean_msg):
+            # Found product + quantity in message
+            m_qty = re.search(r"\b(\d{1,2})\b", clean_msg)
+            qty = max(1, min(20, int(m_qty.group(1))))
+            # Check if customer name also provided
+            m_name = re.search(r"(?:atas\s+nama|a/n|nama|untuk)\s+([A-Za-z0-9 .,'-]{2,50})", clean_msg, re.I)
+            if m_name:
+                # Complete order: product + qty + name
+                cust = m_name.group(1).strip()
+                return llm.LLMResponse(
+                    text="",
+                    calls=[{"name": "create_order", "args": {"customer_name": cust, "items": [{"product_id": matched[0]["id"], "qty": qty}]}}],
+                )
+            else:
+                # Only product + qty, ask for name
+                return llm.LLMResponse(text=f"Baik, {qty}x {matched[0]['name']} (stok {matched[0]['stock']}). Pesanan ini atas nama siapa?")
+
         # BUGFIX: Detect category request (makanan, minuman, biji, alat)
         # Map Indonesian terms to proper category names
         category_map = {
