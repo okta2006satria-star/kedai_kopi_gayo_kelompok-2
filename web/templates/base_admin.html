@@ -302,6 +302,18 @@ function admToast(msg, type='ok') {
   document.body.appendChild(t);
   setTimeout(() => { t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 3000);
 }
+
+// Hide bottom rail on all pages except Dashboard
+(function() {
+  var path = window.location.pathname;
+  var isDashboard = path === '/admin' || path === '/admin/';
+  if (!isDashboard && window.matchMedia('(max-width: 900px)').matches) {
+    var rail = document.querySelector('.rail');
+    if (rail) rail.style.display = 'none';
+    // Also adjust body padding since rail is hidden
+    document.body.style.paddingBottom = '20px';
+  }
+})();
 </script>
 {% block scripts %}{% endblock %}
 </body>
