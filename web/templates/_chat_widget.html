@@ -43,6 +43,9 @@
 .cw-order-bar.on { display: flex; }
 .cw-st-pill { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
 .cw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cw-suggested { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; align-self: stretch; }
+.cw-suggest-btn { border: 1px solid var(--cw-border); border-radius: 12px; padding: 8px 12px; background: #fff; color: var(--cw-text); font-size: 12px; cursor: pointer; transition: all .2s; }
+.cw-suggest-btn:hover { background: var(--cw-accent); color: var(--cw-on-accent); border-color: var(--cw-accent); }
 @media (prefers-reduced-motion: reduce) { .cw-win { animation: none; } .cw-launch { transition: none; } }
 </style>
 
@@ -201,7 +204,8 @@
       .then(function (d) {
         if (!d || !d.messages || !d.messages.length) return;
         list.textContent = "";
-        add("bot", "Halo! Saya asisten Kedai Kopi Gayo. Silakan tanya stok atau langsung pesan, contoh: \"Pesan 2 Kopi Gayo Arabika atas nama Budi\".");
+        // Enhanced welcome
+        add("bot", "HALO! SELAMAT DATANG DI KOPI GAYO ☕\n\nSaya Gayo AI Assistant, asisten virtual Kopi Gayo yang siap membantu kamu.\n\nSaya bisa membantu kamu untuk:\n☕ Melihat menu kopi dan minuman\n🍰 Melihat menu makanan\n💰 Mengetahui harga dan ketersediaan produk\n✨ Mendapatkan rekomendasi menu\n📍 Mengetahui informasi kedai\n🛒 Melakukan pemesanan langsung melalui chat\n\nAda yang bisa saya bantu hari ini?");
         d.messages.forEach(function (m) {
           if (m.role === "user") add("me", m.text);
           else if (m.role === "model") add("bot", m.text);
@@ -236,7 +240,25 @@
     }
   };
 
-  add("bot", "Halo! Saya asisten Kedai Kopi Gayo. Silakan tanya stok atau langsung pesan, contoh: \"Pesan 2 Kopi Gayo Arabika atas nama Budi\".");
+  // Initial welcome with suggested questions
+  add("bot", "HALO! SELAMAT DATANG DI KOPI GAYO ☕\n\nSaya Gayo AI Assistant, asisten virtual Kopi Gayo yang siap membantu kamu.\n\nSaya bisa membantu kamu untuk:\n☕ Melihat menu kopi dan minuman\n🍰 Melihat menu makanan\n💰 Mengetahui harga dan ketersediaan produk\n✨ Mendapatkan rekomendasi menu\n📍 Mengetahui informasi kedai\n🛒 Melakukan pemesanan langsung melalui chat\n\nAda yang bisa saya bantu hari ini?");
+  
+  // Suggested questions
+  var suggestions = ["Lihat menu minuman", "Lihat menu makanan", "Rekomendasikan kopi untuk saya", "Apa menu yang paling populer?", "Di mana lokasi kedai?", "Saya ingin memesan"];
+  var suggestContainer = document.createElement("div");
+  suggestContainer.className = "cw-suggested";
+  suggestions.forEach(function(text) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cw-suggest-btn";
+    btn.textContent = text;
+    btn.addEventListener("click", function() {
+      input.value = text;
+      form.dispatchEvent(new Event("submit"));
+    });
+    suggestContainer.appendChild(btn);
+  });
+  list.appendChild(suggestContainer);
   launch.addEventListener("click", function () { toggle(win.hidden); });
   root.querySelector(".cw-close").addEventListener("click", function () { toggle(false); });
   root.addEventListener("keydown", function (e) { if (e.key === "Escape" && !win.hidden) toggle(false); });
